@@ -63,6 +63,7 @@ test('all nine locale pages load their scripts and Arabic keeps its RTL layout',
   for (const locale of ['', 'fr', 'es', 'it', 'de', 'ar', 'zh', 'pt', 'hi']) {
     await page.goto(`/${locale ? `${locale}/` : ''}`);
     await expect(page.locator('#connectBtn')).toBeEnabled();
+    await expect(page.locator('#iosBluetoothHelp')).toBeHidden();
     await expect(page.locator('html')).toHaveAttribute('data-locale', locale || 'en');
     await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -78,7 +79,65 @@ test('all nine locale pages load their scripts and Arabic keeps its RTL layout',
   expect(errors).toEqual([]);
 });
 
-test('a phone without Web Bluetooth retains the connection help', async ({ browser }) => {
+test('an iPhone without Web Bluetooth offers beacio with a warning and keeps Home Assistant available', async ({ browser }) => {
+  const context = await browser.newContext({
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
+  });
+  try {
+    const page = await context.newPage();
+    const beacioRequests = [];
+    await page.route('https://**/*', route => {
+      if (new URL(route.request().url()).hostname.endsWith('beacio.com')) beacioRequests.push(route.request().url());
+      return route.abort();
+    });
+    await page.addInitScript(() => { delete Navigator.prototype.bluetooth; });
+    await page.goto('http://127.0.0.1:4173/fr/');
+    await expect(page.locator('#compatibilityNotice')).toBeVisible();
+    await expect(page.locator('#connectBtn')).toBeDisabled();
+    const help = page.locator('#iosBluetoothHelp');
+    await expect(help).toBeVisible();
+    await expect(help.locator('summary')).toContainText('non testée');
+    await expect(help.getByRole('link')).toBeHidden();
+    await help.locator('summary').click();
+    await expect(help.locator('.browser-help-warning')).toContainText('adresse IP');
+    await expect(help.locator('.browser-help-warning')).toContainText('identifiant d’installation');
+    await expect(help).toContainText('uniquement pour drslid.github.io');
+    await expect(help).toContainText('désactivez la correction automatique');
+    await expect(help.getByRole('link', { name: 'Lire la politique de confidentialité de beacio' }))
+      .toHaveAttribute('href', 'https://beacio.com/privacy');
+    const setup = help.getByRole('link', { name: 'Voir le guide d’installation de beacio' });
+    await expect(setup).toHaveAttribute('href', 'https://beacio.com/setup');
+    await expect(setup).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(page.locator('script[src*="beacio"]')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(beacioRequests).toEqual([]);
+    await page.locator('#ha-tab').click();
+    await expect(page.locator('#home-assistant-panel')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Ouvrir dans HACS' })).toBeVisible();
+  } finally { await context.close(); }
+});
+
+test('an iPad requesting a desktop site still receives the optional extension help', async ({ browser }) => {
+  const context = await browser.newContext({
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15',
+    viewport: { width: 1024, height: 768 }, hasTouch: true
+  });
+  try {
+    const page = await context.newPage();
+    await page.route('https://**/*', route => route.abort());
+    await page.addInitScript(() => {
+      delete Navigator.prototype.bluetooth;
+      Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' });
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+    });
+    await page.goto('http://127.0.0.1:4173/');
+    await expect(page.locator('#iosBluetoothHelp')).toBeVisible();
+    await expect(page.locator('#connectBtn')).toBeDisabled();
+  } finally { await context.close(); }
+});
+
+test('a Web Bluetooth API supplied in Safari is accepted without loading beacio scripts', async ({ browser }) => {
   const context = await browser.newContext({
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
@@ -86,13 +145,15 @@ test('a phone without Web Bluetooth retains the connection help', async ({ brows
   try {
     const page = await context.newPage();
     await page.route('https://**/*', route => route.abort());
-    await page.addInitScript(() => { delete Navigator.prototype.bluetooth; });
+    await installBluetooth(page);
     await page.goto('http://127.0.0.1:4173/fr/');
-    await expect(page.locator('#compatibilityNotice')).toBeVisible();
-    await expect(page.locator('#connectBtn')).toBeDisabled();
-    await page.locator('#ha-tab').click();
-    await expect(page.locator('#home-assistant-panel')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Ouvrir dans HACS' })).toBeVisible();
+    await expect(page.locator('#compatibilityNotice')).toBeHidden();
+    await expect(page.locator('#connectBtn')).toBeEnabled();
+    await page.locator('#autoSyncClock').uncheck();
+    await page.locator('#connectBtn').click();
+    await expect(page.locator('#status')).toHaveAttribute('data-state', 'connected');
+    await expect(page.locator('#temperature')).toContainText('22,40');
+    await expect(page.locator('script[src*="beacio"]')).toHaveCount(0);
   } finally { await context.close(); }
 });
 

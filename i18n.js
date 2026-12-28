@@ -666,7 +666,13 @@
       "chart.range": "Hourly minimum–maximum",
       "chart.average": "Recorded averages",
       "chart.hint": "Hover or tap to explore the readings.",
-      "chart.keyboard": "Use the left and right arrow keys to explore readings."
+      "chart.keyboard": "Use the left and right arrow keys to explore readings.",
+      "ios.summary": "iPhone / iPad: optional beacio extension (untested)",
+      "ios.warning": "Free third-party extension; compatibility with these clocks has not been tested. According to its publisher, it collects the website used, an installation ID, your IP address and device information.",
+      "ios.setup": "Requires iOS / iPadOS 18 or later. Open this page in Safari, allow the extension only on drslid.github.io, grant Bluetooth access, then reload.",
+      "ios.firstTest": "For a first test, turn off automatic clock correction before connecting, then check live readings.",
+      "ios.privacy": "Read beacio’s privacy policy",
+      "ios.install": "View the beacio setup guide"
     },
     "fr": {
       "ui.title": "Synchronisez, réglez et profitez de votre horloge Xiaomi Mijia.",
@@ -712,7 +718,13 @@
       "chart.range": "Minimum–maximum par heure",
       "chart.average": "Moyennes enregistrées",
       "chart.hint": "Survolez ou touchez le graphique pour consulter un relevé.",
-      "chart.keyboard": "Utilisez les flèches gauche et droite pour parcourir les relevés."
+      "chart.keyboard": "Utilisez les flèches gauche et droite pour parcourir les relevés.",
+      "ios.summary": "iPhone / iPad : extension beacio facultative (non testée)",
+      "ios.warning": "Extension tierce gratuite, non testée avec ces horloges. Selon son éditeur, elle collecte le domaine utilisé, un identifiant d’installation, votre adresse IP et des informations sur l’appareil.",
+      "ios.setup": "iOS / iPadOS 18 minimum. Ouvrez cette page dans Safari, autorisez l’extension uniquement pour drslid.github.io et accordez l’accès au Bluetooth, puis rechargez la page.",
+      "ios.firstTest": "Pour un premier essai, désactivez la correction automatique avant de connecter l’horloge, puis vérifiez les mesures en direct.",
+      "ios.privacy": "Lire la politique de confidentialité de beacio",
+      "ios.install": "Voir le guide d’installation de beacio"
     },
     "es": {
       "ui.title": "Sincroniza, ajusta y aprovecha tu reloj Xiaomi Mijia.",
@@ -758,7 +770,13 @@
       "chart.range": "Mínimo–máximo por hora",
       "chart.average": "Promedios registrados",
       "chart.hint": "Pasa el cursor o toca el gráfico para consultar una medición.",
-      "chart.keyboard": "Usa las flechas izquierda y derecha para explorar las mediciones."
+      "chart.keyboard": "Usa las flechas izquierda y derecha para explorar las mediciones.",
+      "ios.summary": "iPhone / iPad: extensión beacio opcional (sin probar)",
+      "ios.warning": "Extensión gratuita de terceros, no probada con estos relojes. Según su editor, recopila el sitio utilizado, un identificador de instalación, tu dirección IP e información del dispositivo.",
+      "ios.setup": "Requiere iOS / iPadOS 18 o posterior. Abre esta página en Safari, permite la extensión solo en drslid.github.io, concede acceso a Bluetooth y recarga la página.",
+      "ios.firstTest": "Para la primera prueba, desactiva la corrección automática antes de conectar el reloj y comprueba las mediciones en directo.",
+      "ios.privacy": "Leer la política de privacidad de beacio",
+      "ios.install": "Ver la guía de instalación de beacio"
     },
     "it": {
       "ui.title": "Sincronizza, regola e sfrutta il tuo orologio Xiaomi Mijia.",
@@ -804,7 +822,13 @@
       "chart.range": "Minimo–massimo orario",
       "chart.average": "Medie registrate",
       "chart.hint": "Passa il puntatore o tocca il grafico per leggere una misura.",
-      "chart.keyboard": "Usa le frecce sinistra e destra per scorrere le misure."
+      "chart.keyboard": "Usa le frecce sinistra e destra per scorrere le misure.",
+      "ios.summary": "iPhone / iPad: estensione beacio facoltativa (non testata)",
+      "ios.warning": "Estensione gratuita di terze parti, non testata con questi orologi. Secondo lo sviluppatore, raccoglie il sito utilizzato, un identificativo di installazione, il tuo indirizzo IP e informazioni sul dispositivo.",
+      "ios.setup": "Richiede iOS / iPadOS 18 o successivo. Apri questa pagina in Safari, autorizza l’estensione solo su drslid.github.io, consenti l’accesso al Bluetooth e ricarica la pagina.",
+      "ios.firstTest": "Per la prima prova, disattiva la correzione automatica prima di collegare l’orologio, poi verifica le misurazioni in tempo reale.",
+      "ios.privacy": "Leggi l’informativa sulla privacy di beacio",
+      "ios.install": "Vedi la guida all’installazione di beacio"
     },
     "de": {
       "ui.title": "Xiaomi Mijia synchronisieren, einstellen und mehr herausholen.",
@@ -850,7 +874,13 @@
       "chart.range": "Stündliches Minimum–Maximum",
       "chart.average": "Gespeicherte Mittelwerte",
       "chart.hint": "Mit Maus oder Berührung einzelne Messwerte ansehen.",
-      "chart.keyboard": "Mit der linken und rechten Pfeiltaste durch die Messwerte navigieren."
+      "chart.keyboard": "Mit der linken und rechten Pfeiltaste durch die Messwerte navigieren.",
+      "ios.summary": "iPhone / iPad: optionale beacio-Erweiterung (ungetestet)",
+      "ios.warning": "Kostenlose Erweiterung eines Drittanbieters, mit diesen Uhren nicht getestet. Laut Anbieter erfasst sie die verwendete Website, eine Installations-ID, deine IP-Adresse und Geräteinformationen.",
+      "ios.setup": "Erfordert iOS / iPadOS 18 oder neuer. Öffne diese Seite in Safari, erlaube die Erweiterung nur für drslid.github.io, gewähre Bluetooth-Zugriff und lade die Seite neu.",
+      "ios.firstTest": "Schalte für den ersten Test vor dem Verbinden die automatische Uhrkorrektur aus und prüfe dann die Live-Messwerte.",
+      "ios.privacy": "Datenschutzerklärung von beacio lesen",
+      "ios.install": "Installationsanleitung für beacio ansehen"
     },
     "ar": {
       "ui.title": "زامن واضبط ساعة Xiaomi Mijia واستفد منها أكثر.",
@@ -896,7 +926,13 @@
       "chart.range": "الحد الأدنى والأقصى لكل ساعة",
       "chart.average": "المتوسطات المسجلة",
       "chart.hint": "مرر المؤشر أو المس الرسم لعرض قراءة.",
-      "chart.keyboard": "استخدم سهمي اليسار واليمين لاستعراض القراءات."
+      "chart.keyboard": "استخدم سهمي اليسار واليمين لاستعراض القراءات.",
+      "ios.summary": "iPhone / iPad: إضافة beacio اختيارية (غير مختبرة)",
+      "ios.warning": "إضافة مجانية من جهة خارجية، لم تُختبر مع هذه الساعات. وفقًا للناشر، تجمع عنوان الموقع المستخدم ومعرّف التثبيت وعنوان IP ومعلومات عن الجهاز.",
+      "ios.setup": "تتطلب iOS / iPadOS 18 أو أحدث. افتح هذه الصفحة في Safari، واسمح للإضافة بالعمل على drslid.github.io فقط، وامنحها إذن البلوتوث، ثم أعد تحميل الصفحة.",
+      "ios.firstTest": "للتجربة الأولى، أوقف التصحيح التلقائي للساعة قبل الاتصال، ثم تحقق من القياسات المباشرة.",
+      "ios.privacy": "قراءة سياسة خصوصية beacio",
+      "ios.install": "عرض دليل تثبيت beacio"
     },
     "zh": {
       "ui.title": "同步、调校，充分发挥 Xiaomi Mijia 时钟的功能。",
@@ -942,7 +978,13 @@
       "chart.range": "每小时最小值–最大值",
       "chart.average": "已记录的平均值",
       "chart.hint": "悬停或轻触图表可查看各条记录。",
-      "chart.keyboard": "使用左右方向键浏览记录。"
+      "chart.keyboard": "使用左右方向键浏览记录。",
+      "ios.summary": "iPhone / iPad：可选 beacio 扩展（未经测试）",
+      "ios.warning": "这是免费的第三方扩展，尚未使用这些时钟进行测试。据开发者说明，它会收集所用网站、安装标识符、IP 地址及设备信息。",
+      "ios.setup": "需要 iOS / iPadOS 18 或更高版本。请在 Safari 中打开本页，仅允许扩展访问 drslid.github.io，授予蓝牙权限，然后重新加载页面。",
+      "ios.firstTest": "首次测试时，请先关闭自动时钟校正，再连接设备并查看实时测量数据。",
+      "ios.privacy": "阅读 beacio 隐私政策",
+      "ios.install": "查看 beacio 安装指南"
     },
     "pt": {
       "ui.title": "Sincronize, ajuste e aproveite o seu relógio Xiaomi Mijia.",
@@ -988,7 +1030,13 @@
       "chart.range": "Mínimo–máximo por hora",
       "chart.average": "Médias registadas",
       "chart.hint": "Passe o cursor ou toque no gráfico para consultar uma medição.",
-      "chart.keyboard": "Use as setas esquerda e direita para percorrer as medições."
+      "chart.keyboard": "Use as setas esquerda e direita para percorrer as medições.",
+      "ios.summary": "iPhone / iPad: extensão beacio opcional (não testada)",
+      "ios.warning": "Extensão gratuita de terceiros, não testada com estes relógios. Segundo o responsável, recolhe o site utilizado, um identificador de instalação, o seu endereço IP e informações do dispositivo.",
+      "ios.setup": "Requer iOS / iPadOS 18 ou posterior. Abra esta página no Safari, permita a extensão apenas em drslid.github.io, autorize o acesso ao Bluetooth e recarregue a página.",
+      "ios.firstTest": "No primeiro teste, desative a correção automática antes de ligar o relógio e verifique as medições em direto.",
+      "ios.privacy": "Ler a política de privacidade do beacio",
+      "ios.install": "Ver o guia de instalação do beacio"
     },
     "hi": {
       "ui.title": "अपनी Xiaomi Mijia घड़ी सिंक करें, सेट करें और उससे ज़्यादा पाएँ।",
@@ -1034,7 +1082,13 @@
       "chart.range": "हर घंटे का न्यूनतम–अधिकतम",
       "chart.average": "सहेजे गए औसत",
       "chart.hint": "माप देखने के लिए ग्राफ़ पर कर्सर ले जाएँ या टैप करें।",
-      "chart.keyboard": "माप देखने के लिए बाएँ और दाएँ तीर कुंजियों का उपयोग करें।"
+      "chart.keyboard": "माप देखने के लिए बाएँ और दाएँ तीर कुंजियों का उपयोग करें।",
+      "ios.summary": "iPhone / iPad: वैकल्पिक beacio एक्सटेंशन (परीक्षण नहीं हुआ)",
+      "ios.warning": "यह तीसरे पक्ष का निःशुल्क एक्सटेंशन है; इन घड़ियों के साथ इसका परीक्षण नहीं हुआ है। इसके प्रकाशक के अनुसार, यह उपयोग की गई वेबसाइट, इंस्टॉलेशन पहचानकर्ता, आपका IP पता और डिवाइस की जानकारी एकत्र करता है।",
+      "ios.setup": "iOS / iPadOS 18 या बाद का संस्करण चाहिए। यह पेज Safari में खोलें, एक्सटेंशन को केवल drslid.github.io पर अनुमति दें, Bluetooth की अनुमति दें और पेज फिर लोड करें।",
+      "ios.firstTest": "पहले परीक्षण के लिए कनेक्ट करने से पहले घड़ी का स्वचालित सुधार बंद करें, फिर लाइव माप जाँचें।",
+      "ios.privacy": "beacio की गोपनीयता नीति पढ़ें",
+      "ios.install": "beacio की इंस्टॉलेशन गाइड देखें"
     }
   };
   Object.entries(INTERFACE_MESSAGES).forEach(([code, messages]) => Object.assign(MESSAGES[code], messages));

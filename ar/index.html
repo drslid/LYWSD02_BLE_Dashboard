@@ -145,7 +145,22 @@
         <button id="ha-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="home-assistant-panel" data-mode="home-assistant" tabindex="-1"><span class="mode-icon"><i data-lucide="house" aria-hidden="true"></i></span><span><strong>Home Assistant</strong><small data-i18n="ui.haHint">زامن ساعاتك تلقائيًا</small></span><i class="mode-check" data-lucide="circle-check" aria-hidden="true"></i></button>
       </div>
       <section id="browser-panel" class="mode-panel" role="tabpanel" aria-labelledby="browser-tab" tabindex="0">
-        <div id="compatibilityNotice" class="notice" role="status" hidden><i data-lucide="info" aria-hidden="true"></i><div><strong id="compatibilityTitle"></strong><p id="compatibilityText"></p></div></div>
+        <div id="compatibilityNotice" class="notice" role="status" hidden>
+          <i data-lucide="info" aria-hidden="true"></i>
+          <div>
+            <strong id="compatibilityTitle"></strong><p id="compatibilityText"></p>
+            <details id="iosBluetoothHelp" class="browser-help" hidden>
+              <summary><span data-i18n="ios.summary">iPhone / iPad: إضافة beacio اختيارية (غير مختبرة)</span><i data-lucide="chevron-down" class="chevron" aria-hidden="true"></i></summary>
+              <p class="browser-help-warning" data-i18n="ios.warning">إضافة مجانية من جهة خارجية، لم تُختبر مع هذه الساعات. وفقًا للناشر، تجمع عنوان الموقع المستخدم ومعرّف التثبيت وعنوان IP ومعلومات عن الجهاز.</p>
+              <p data-i18n="ios.setup">تتطلب iOS / iPadOS 18 أو أحدث. افتح هذه الصفحة في Safari، واسمح للإضافة بالعمل على drslid.github.io فقط، وامنحها إذن البلوتوث، ثم أعد تحميل الصفحة.</p>
+              <p data-i18n="ios.firstTest">للتجربة الأولى، أوقف التصحيح التلقائي للساعة قبل الاتصال، ثم تحقق من القياسات المباشرة.</p>
+              <div class="browser-help-links">
+                <a href="https://beacio.com/privacy" target="_blank" rel="noopener noreferrer" data-i18n="ios.privacy">قراءة سياسة خصوصية beacio</a>
+                <a href="https://beacio.com/setup" target="_blank" rel="noopener noreferrer" data-i18n="ios.install">عرض دليل تثبيت beacio</a>
+              </div>
+            </details>
+          </div>
+        </div>
         <section id="connectionCard" class="connection-card card" aria-labelledby="connection-title">
           <div class="connection-top"><p class="eyebrow" id="connection-title" data-i18n="ui.yourClock">ساعتك</p><div id="status" class="status-pill" data-state="disconnected" role="status"><span class="status-dot"></span><span id="statusText" data-i18n="connection.disconnected">غير متصل</span></div></div>
           <div class="connection-main">

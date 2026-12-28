@@ -102,6 +102,13 @@ h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.2; font-weight: 800; ma
 .action-feedback[data-kind="error"] { color: var(--red); background: #fff0ec; }
 .notice { display: flex; gap: 12px; padding: 16px 20px; background: #fff7e5; border: 1px solid #ead7ad; border-radius: 12px; margin-bottom: 16px; color: #755a24; font-size: .8rem; line-height: 1.6; }
 .notice p { margin-top: 3px; }
+.browser-help { margin-top: 12px; }
+.browser-help > summary { display: flex; align-items: center; gap: 12px; list-style: none; font-weight: 700; }
+.browser-help[open] > summary .chevron { transform: rotate(180deg); }
+.browser-help > p { margin-top: 10px; }
+.browser-help-warning { font-weight: 700; }
+.browser-help-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
+.browser-help-links a { text-decoration: underline; text-underline-offset: 3px; }
 .disclosure { margin-top: 12px; }
 .disclosure > summary { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 18px 24px; font-size: .8rem; font-weight: 700; list-style: none; border-radius: 16px; }
 summary::-webkit-details-marker { display: none; }

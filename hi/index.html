@@ -145,7 +145,22 @@
         <button id="ha-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="home-assistant-panel" data-mode="home-assistant" tabindex="-1"><span class="mode-icon"><i data-lucide="house" aria-hidden="true"></i></span><span><strong>Home Assistant</strong><small data-i18n="ui.haHint">अपनी घड़ियाँ अपने आप सिंक करें</small></span><i class="mode-check" data-lucide="circle-check" aria-hidden="true"></i></button>
       </div>
       <section id="browser-panel" class="mode-panel" role="tabpanel" aria-labelledby="browser-tab" tabindex="0">
-        <div id="compatibilityNotice" class="notice" role="status" hidden><i data-lucide="info" aria-hidden="true"></i><div><strong id="compatibilityTitle"></strong><p id="compatibilityText"></p></div></div>
+        <div id="compatibilityNotice" class="notice" role="status" hidden>
+          <i data-lucide="info" aria-hidden="true"></i>
+          <div>
+            <strong id="compatibilityTitle"></strong><p id="compatibilityText"></p>
+            <details id="iosBluetoothHelp" class="browser-help" hidden>
+              <summary><span data-i18n="ios.summary">iPhone / iPad: वैकल्पिक beacio एक्सटेंशन (परीक्षण नहीं हुआ)</span><i data-lucide="chevron-down" class="chevron" aria-hidden="true"></i></summary>
+              <p class="browser-help-warning" data-i18n="ios.warning">यह तीसरे पक्ष का निःशुल्क एक्सटेंशन है; इन घड़ियों के साथ इसका परीक्षण नहीं हुआ है। इसके प्रकाशक के अनुसार, यह उपयोग की गई वेबसाइट, इंस्टॉलेशन पहचानकर्ता, आपका IP पता और डिवाइस की जानकारी एकत्र करता है।</p>
+              <p data-i18n="ios.setup">iOS / iPadOS 18 या बाद का संस्करण चाहिए। यह पेज Safari में खोलें, एक्सटेंशन को केवल drslid.github.io पर अनुमति दें, Bluetooth की अनुमति दें और पेज फिर लोड करें।</p>
+              <p data-i18n="ios.firstTest">पहले परीक्षण के लिए कनेक्ट करने से पहले घड़ी का स्वचालित सुधार बंद करें, फिर लाइव माप जाँचें।</p>
+              <div class="browser-help-links">
+                <a href="https://beacio.com/privacy" target="_blank" rel="noopener noreferrer" data-i18n="ios.privacy">beacio की गोपनीयता नीति पढ़ें</a>
+                <a href="https://beacio.com/setup" target="_blank" rel="noopener noreferrer" data-i18n="ios.install">beacio की इंस्टॉलेशन गाइड देखें</a>
+              </div>
+            </details>
+          </div>
+        </div>
         <section id="connectionCard" class="connection-card card" aria-labelledby="connection-title">
           <div class="connection-top"><p class="eyebrow" id="connection-title" data-i18n="ui.yourClock">आपकी घड़ी</p><div id="status" class="status-pill" data-state="disconnected" role="status"><span class="status-dot"></span><span id="statusText" data-i18n="connection.disconnected">डिस्कनेक्टेड</span></div></div>
           <div class="connection-main">

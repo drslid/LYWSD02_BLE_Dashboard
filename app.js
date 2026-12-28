@@ -41,6 +41,7 @@
     compatibilityNotice: byId('compatibilityNotice'),
     compatibilityText: byId('compatibilityText'),
     compatibilityTitle: byId('compatibilityTitle'),
+    iosBluetoothHelp: byId('iosBluetoothHelp'),
     connectBtn: byId('connectBtn'),
     connectBtnLabel: byId('connectBtnLabel'),
     currentYear: byId('currentYear'),
@@ -870,6 +871,9 @@
       return;
     }
     if (!('bluetooth' in navigator)) {
+      const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      elements.iosBluetoothHelp.hidden = !appleMobile;
       setCompatibilityNotice(t('compat.browserTitle'), t('compat.browserText'));
       setConnectionStatus('disconnected', t('status.incompatible'));
       setConnectionControls();

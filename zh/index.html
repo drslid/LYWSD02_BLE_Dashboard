@@ -145,7 +145,22 @@
         <button id="ha-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="home-assistant-panel" data-mode="home-assistant" tabindex="-1"><span class="mode-icon"><i data-lucide="house" aria-hidden="true"></i></span><span><strong>Home Assistant</strong><small data-i18n="ui.haHint">自动同步你的时钟</small></span><i class="mode-check" data-lucide="circle-check" aria-hidden="true"></i></button>
       </div>
       <section id="browser-panel" class="mode-panel" role="tabpanel" aria-labelledby="browser-tab" tabindex="0">
-        <div id="compatibilityNotice" class="notice" role="status" hidden><i data-lucide="info" aria-hidden="true"></i><div><strong id="compatibilityTitle"></strong><p id="compatibilityText"></p></div></div>
+        <div id="compatibilityNotice" class="notice" role="status" hidden>
+          <i data-lucide="info" aria-hidden="true"></i>
+          <div>
+            <strong id="compatibilityTitle"></strong><p id="compatibilityText"></p>
+            <details id="iosBluetoothHelp" class="browser-help" hidden>
+              <summary><span data-i18n="ios.summary">iPhone / iPad：可选 beacio 扩展（未经测试）</span><i data-lucide="chevron-down" class="chevron" aria-hidden="true"></i></summary>
+              <p class="browser-help-warning" data-i18n="ios.warning">这是免费的第三方扩展，尚未使用这些时钟进行测试。据开发者说明，它会收集所用网站、安装标识符、IP 地址及设备信息。</p>
+              <p data-i18n="ios.setup">需要 iOS / iPadOS 18 或更高版本。请在 Safari 中打开本页，仅允许扩展访问 drslid.github.io，授予蓝牙权限，然后重新加载页面。</p>
+              <p data-i18n="ios.firstTest">首次测试时，请先关闭自动时钟校正，再连接设备并查看实时测量数据。</p>
+              <div class="browser-help-links">
+                <a href="https://beacio.com/privacy" target="_blank" rel="noopener noreferrer" data-i18n="ios.privacy">阅读 beacio 隐私政策</a>
+                <a href="https://beacio.com/setup" target="_blank" rel="noopener noreferrer" data-i18n="ios.install">查看 beacio 安装指南</a>
+              </div>
+            </details>
+          </div>
+        </div>
         <section id="connectionCard" class="connection-card card" aria-labelledby="connection-title">
           <div class="connection-top"><p class="eyebrow" id="connection-title" data-i18n="ui.yourClock">你的时钟</p><div id="status" class="status-pill" data-state="disconnected" role="status"><span class="status-dot"></span><span id="statusText" data-i18n="connection.disconnected">未连接</span></div></div>
           <div class="connection-main">

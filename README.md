@@ -56,7 +56,21 @@ Temperature, humidity and battery appear after connecting. Use the pencil beside
 
 Automatic correction is enabled by default: drift over 10 seconds is corrected when you connect. You can turn it off in **Clock & display settings**.
 
-Phones without Web Bluetooth can still use the **Home Assistant** tab. Browser sync requires a compatible browser; Safari and Firefox cannot connect. Android layout and interaction are covered by browser tests; physical BLE validation remains device-specific.
+Phones without Web Bluetooth can still use the **Home Assistant** tab. Safari and Firefox do not provide Web Bluetooth natively. Android layout and interaction are covered by browser tests; physical BLE validation remains device-specific.
+
+### iPhone / iPad: optional beacio extension — untested
+
+[beacio](https://beacio.com/setup) is a third-party Safari extension that provides the Web Bluetooth API on iOS / iPadOS 18 or later. Its [App Store listing](https://apps.apple.com/app/id6761301368) currently lists the app as free; standard Web Bluetooth needs no website pass. **This project has not tested beacio with any supported clock.** It is an optional way to try browser sync, not confirmed iPhone support.
+
+**Privacy warning:** according to [beacio’s privacy policy](https://beacio.com/privacy), using Bluetooth sends the website’s origin, a persistent installation ID, app / OS versions and device model to its service, which also stores your IP address. Usage records can be linked across websites and days and are retained without a time limit. Disabling crash diagnostics does not stop these usage reports. The publisher states that Bluetooth readings are not uploaded; this has not been independently verified by this project.
+
+If you choose to try it:
+
+1. Install beacio yourself and enable its Safari extension **only for `drslid.github.io`**, rather than every website. Allow Bluetooth access.
+2. Open the dashboard in a regular Safari tab and reload it; Home Screen web apps and in-app browsers cannot use this extension.
+3. Before connecting, turn off **automatic clock correction** in **Clock & display settings**. Check live readings first, then test manual sync and history separately.
+
+The dashboard loads no beacio SDK and starts no installation or redirect automatically. To avoid this extension, use the existing **Home Assistant** integration from your iPhone, or a browser with native Web Bluetooth on a supported computer / Android device.
 
 <a id="features"></a>
 
@@ -72,7 +86,7 @@ Phones without Web Bluetooth can still use the **Home Assistant** tab. Browser s
 | 🔄 **Recover from a drop** | Retry automatically, up to 10 attempts. Stop a connection at any time. |
 | 🏠 **Automate it** | Let [Home Assistant](#home-assistant) set every clock each night and after daylight saving changes. |
 
-The connection is local. Measurements and saved sensor names stay in your browser, with no account or cloud service required.
+The dashboard keeps measurements and saved sensor names in your browser, with no account or cloud service required for its Bluetooth connection. An optional browser extension can collect its own usage data, as described in the beacio warning above.
 
 <a id="compatible-devices"></a>
 

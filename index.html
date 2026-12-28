@@ -145,7 +145,22 @@
         <button id="ha-tab" class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="home-assistant-panel" data-mode="home-assistant" tabindex="-1"><span class="mode-icon"><i data-lucide="house" aria-hidden="true"></i></span><span><strong>Home Assistant</strong><small data-i18n="ui.haHint">Keep your clocks in sync automatically</small></span><i class="mode-check" data-lucide="circle-check" aria-hidden="true"></i></button>
       </div>
       <section id="browser-panel" class="mode-panel" role="tabpanel" aria-labelledby="browser-tab" tabindex="0">
-        <div id="compatibilityNotice" class="notice" role="status" hidden><i data-lucide="info" aria-hidden="true"></i><div><strong id="compatibilityTitle"></strong><p id="compatibilityText"></p></div></div>
+        <div id="compatibilityNotice" class="notice" role="status" hidden>
+          <i data-lucide="info" aria-hidden="true"></i>
+          <div>
+            <strong id="compatibilityTitle"></strong><p id="compatibilityText"></p>
+            <details id="iosBluetoothHelp" class="browser-help" hidden>
+              <summary><span data-i18n="ios.summary">iPhone / iPad: optional beacio extension (untested)</span><i data-lucide="chevron-down" class="chevron" aria-hidden="true"></i></summary>
+              <p class="browser-help-warning" data-i18n="ios.warning">Free third-party extension; compatibility with these clocks has not been tested. According to its publisher, it collects the website used, an installation ID, your IP address and device information.</p>
+              <p data-i18n="ios.setup">Requires iOS / iPadOS 18 or later. Open this page in Safari, allow the extension only on drslid.github.io, grant Bluetooth access, then reload.</p>
+              <p data-i18n="ios.firstTest">For a first test, turn off automatic clock correction before connecting, then check live readings.</p>
+              <div class="browser-help-links">
+                <a href="https://beacio.com/privacy" target="_blank" rel="noopener noreferrer" data-i18n="ios.privacy">Read beacio’s privacy policy</a>
+                <a href="https://beacio.com/setup" target="_blank" rel="noopener noreferrer" data-i18n="ios.install">View the beacio setup guide</a>
+              </div>
+            </details>
+          </div>
+        </div>
         <section id="connectionCard" class="connection-card card" aria-labelledby="connection-title">
           <div class="connection-top"><p class="eyebrow" id="connection-title" data-i18n="ui.yourClock">Your clock</p><div id="status" class="status-pill" data-state="disconnected" role="status"><span class="status-dot"></span><span id="statusText" data-i18n="connection.disconnected">Disconnected</span></div></div>
           <div class="connection-main">
