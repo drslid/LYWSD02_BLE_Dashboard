@@ -114,10 +114,30 @@
         const profile = expectedId ? state.deviceHistory[expectedId]?.profile : elements.deviceProfile?.value;
         const extended = EXTRA_PROFILES.includes(profile);
         if (elements.deviceProfile) elements.deviceProfile.value = extended ? profile : 'stock';
-        selectedDevice = await connectionStep(navigator.bluetooth.requestDevice({
-          ...(extended ? { acceptAllDevices: true } : { filters: DEVICE_NAME_PREFIXES.map((namePrefix) => ({ namePrefix })) }),
-          optionalServices: [UUIDS.service, '00001f10-0000-1000-8000-00805f9b34fb', '0000180f-0000-1000-8000-00805f9b34fb', '22210000-554a-4546-5542-46534450464d', '226c0000-6476-4566-7562-66734470666d', '00001204-0000-1000-8000-00805f9b34fb']
-        }), task);
+        const XIAOMI_COMPANY_ID = 0x038f;
+        const STOCK_PRODUCT_IDS = [0x045b, 0x16e4, 0x2542, 0x06d3];
+        const nameFilters = DEVICE_NAME_PREFIXES.map((namePrefix) => ({ namePrefix }));
+        const stockFilters = [
+          ...nameFilters,
+          ...STOCK_PRODUCT_IDS.map((productId) => ({
+            manufacturerData: [{
+              companyIdentifier: XIAOMI_COMPANY_ID,
+              dataPrefix: new Uint8Array([0x00, 0x00, productId & 0xff, (productId >> 8) & 0xff]),
+              mask: new Uint8Array([0x00, 0x00, 0xff, 0xff])
+            }]
+          }))
+        ];
+        const optionalServices = [UUIDS.service, '00001f10-0000-1000-8000-00805f9b34fb', '0000180f-0000-1000-8000-00805f9b34fb', '22210000-554a-4546-5542-46534450464d', '226c0000-6476-4566-7562-66734470666d', '00001204-0000-1000-8000-00805f9b34fb'];
+        const requestOptions = extended ? { acceptAllDevices: true, optionalServices } : { filters: stockFilters, optionalServices };
+        try {
+          selectedDevice = await connectionStep(navigator.bluetooth.requestDevice(requestOptions), task);
+        } catch (error) {
+          if (!extended && error?.name === 'TypeError' && !task.cancelled) {
+            selectedDevice = await connectionStep(navigator.bluetooth.requestDevice({ filters: nameFilters, optionalServices }), task);
+          } else {
+            throw error;
+          }
+        }
         if (expectedId && selectedDevice.id !== expectedId) {
           log(t('retry.mismatch', { name: expectedName || displayNameForId(expectedId) }), 'warning');
           selectedDevice = null;

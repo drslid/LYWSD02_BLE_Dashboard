@@ -163,7 +163,16 @@ test('the Bluetooth chooser offers both clock families and connects an MHO-C303'
   sensor.dev.name = 'MHO-C303';
   app.state.bluetoothUsable = true;
   app.bluetooth.requestDevice = async (options) => {
-    assert.deepEqual(Array.from(options.filters, ({ namePrefix }) => namePrefix), ['LYWSD02', 'MHO-C303']);
+    const filters = Array.from(options.filters);
+    assert.deepEqual(filters.filter((f) => f.namePrefix).map((f) => f.namePrefix), ['LYWSD02', 'MHO-C303']);
+    const mfr = filters.filter((f) => f.manufacturerData).map((f) => f.manufacturerData[0]);
+    assert.equal(mfr.length, 4);
+    assert.deepEqual(mfr.map((entry) => entry.companyIdentifier), [0x038f, 0x038f, 0x038f, 0x038f]);
+    assert.deepEqual(
+      mfr.map((entry) => entry.dataPrefix[2] | (entry.dataPrefix[3] << 8)),
+      [0x045b, 0x16e4, 0x2542, 0x06d3]
+    );
+    assert.ok(mfr.every((entry) => Array.from(entry.mask).join(',') === '0,0,255,255'));
     assert.ok(options.optionalServices.includes('ebe0ccb0-7a0a-4b0c-8a1a-6ff2997da3a6'));
     return sensor.dev;
   };
@@ -855,4 +864,26 @@ test('disconnectOnPageHide cancels an in-flight connection and disconnects GATT'
 
 test('app pagehide listener delegates to disconnectOnPageHide', () => {
   assert.match(source, /window\.addEventListener\('pagehide',\s*\(\)\s*=>\s*\{\s*disconnectOnPageHide\(\);\s*\}\);/);
+});
+
+test('chooseDevice falls back to namePrefix filters when manufacturerData is unsupported', async (t) => {
+  const app = setup(t);
+  const sensor = device('legacy-browser');
+  sensor.dev.name = 'LYWSD02MMC';
+  app.state.bluetoothUsable = true;
+  const calls = [];
+  app.bluetooth.requestDevice = async (options) => {
+    calls.push(options.filters);
+    if (options.filters.some((f) => f.manufacturerData)) {
+      throw new TypeError('manufacturerData filter not supported');
+    }
+    return sensor.dev;
+  };
+
+  await app.chooseDevice();
+
+  assert.equal(calls.length, 2);
+  assert.deepEqual(Array.from(calls[1], (f) => f.namePrefix), ['LYWSD02', 'MHO-C303']);
+  assert.equal(app.state.isConnected, true);
+  assert.equal(app.state.device, sensor.dev);
 });
