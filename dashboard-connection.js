@@ -324,7 +324,36 @@
       setConnectionControls();
       log(t('log.disconnected'));
     }
-    return { cancelConnection, connectionContext, isCurrentConnection, chooseDevice, connectToDevice, disconnectManually };
+    function stopCharacteristicNotifications(characteristic) {
+      if (!characteristic || typeof characteristic.stopNotifications !== 'function') return;
+      try {
+        const pending = characteristic.stopNotifications();
+        if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+      } catch { /* The GATT server may already be closed during unload. */ }
+    }
+    function disconnectOnPageHide() {
+      if (state.isConnected) persistDeviceSnapshot(true);
+      const activeTask = state.connectionTask;
+      const targetDevice = activeTask?.device || state.device;
+      const secondaryDevice = state.device && state.device !== targetDevice ? state.device : null;
+      if (!activeTask && !state.isConnected && !state.isConnecting && !targetDevice?.gatt?.connected) return;
+      state.manualDisconnect = true;
+      state.connectionRun += 1;
+      state.connectionTask = null;
+      activeTask?.cancel();
+      state.isConnecting = false;
+      state.isConnected = false;
+      state.service = null;
+      state.server = null;
+      const dataChar = state.dataCharacteristic;
+      const historyChar = state.historyCharacteristic;
+      clearConnectionResources();
+      stopCharacteristicNotifications(dataChar);
+      stopCharacteristicNotifications(historyChar);
+      stopGatt(targetDevice);
+      if (secondaryDevice) stopGatt(secondaryDevice);
+    }
+    return { cancelConnection, connectionContext, isCurrentConnection, chooseDevice, connectToDevice, disconnectManually, disconnectOnPageHide };
   }
   root.DASHBOARD_CONNECTION = { create };
 })(window);

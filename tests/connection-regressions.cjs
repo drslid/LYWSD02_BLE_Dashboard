@@ -85,7 +85,7 @@ function setup(t, { fakeTimers = false, clockMode = '24', protocols } = {}) {
     refreshGrantedDevices = async () => {};
     globalThis.audit = {
       state, elements, connectToDevice, chooseDevice, cancelConnection, setConnectionControls, handleMeasurement,
-      loadHistory, disconnectManually, readDeviceTime, readBattery, syncTime, collectHistory,
+      loadHistory, disconnectManually, disconnectOnPageHide, readDeviceTime, readBattery, syncTime, collectHistory,
       refreshGrantedDevices: auditRefreshGrantedDevices, logs: auditLogs
     };
   })();`), context);
@@ -810,4 +810,49 @@ test('a sensor-only profile refreshes measurements and cannot write the clock, u
   assert.equal(app.elements.syncBtn.disabled, false);
   await app.syncTime(false);
   assert.equal(refreshes, 1);
+});
+
+test('disconnectOnPageHide persists snapshot, stops notifications and disconnects GATT without retrying', async (t) => {
+  const app = setup(t);
+  const sensor = device('pagehide-connected');
+  let stopped = 0;
+  sensor.data.stopNotifications = async () => { stopped += 1; };
+  app.elements.autoRetry.checked = true;
+  await app.connectToDevice(sensor.dev);
+  app.state.lastTemperatureC = 13.19;
+  app.state.lastHumidity = 58;
+  app.state.lastBattery = 100;
+
+  app.disconnectOnPageHide();
+
+  assert.equal(app.state.isConnected, false);
+  assert.equal(app.state.manualDisconnect, true);
+  assert.equal(stopped, 1);
+  assert.equal(sensor.dev.gatt.disconnects, 1);
+  assert.equal(sensor.dev.gatt.connected, false);
+  assert.equal(app.state.deviceHistory['pagehide-connected'].lastTemperatureC, 13.19);
+});
+
+test('disconnectOnPageHide cancels an in-flight connection and disconnects GATT', async (t) => {
+  const app = setup(t);
+  const sensor = device('pagehide-connecting');
+  const pendingConnect = deferred();
+  const started = deferred();
+  sensor.dev.gatt.connected = false;
+  sensor.dev.gatt.connect = () => { started.resolve(); return pendingConnect.promise; };
+
+  const connecting = app.connectToDevice(sensor.dev);
+  await started.promise;
+  app.disconnectOnPageHide();
+
+  assert.equal(app.state.isConnecting, false);
+  assert.equal(sensor.dev.gatt.disconnects, 1);
+  assert.equal(await connecting, false);
+  pendingConnect.resolve(sensor.dev.gatt);
+  await ticks();
+  assert.equal(app.state.isConnected, false);
+});
+
+test('app pagehide listener delegates to disconnectOnPageHide', () => {
+  assert.match(source, /window\.addEventListener\('pagehide',\s*\(\)\s*=>\s*\{\s*disconnectOnPageHide\(\);\s*\}\);/);
 });
