@@ -85,7 +85,7 @@ function setup(t, { fakeTimers = false, clockMode = '24', protocols } = {}) {
     refreshGrantedDevices = async () => {};
     globalThis.audit = {
       state, elements, connectToDevice, chooseDevice, cancelConnection, setConnectionControls, handleMeasurement,
-      loadHistory, disconnectManually, readDeviceTime, readBattery, syncTime, collectHistory,
+      loadHistory, disconnectManually, disconnectOnPageHide, readDeviceTime, readBattery, syncTime, collectHistory,
       refreshGrantedDevices: auditRefreshGrantedDevices, logs: auditLogs
     };
   })();`), context);
@@ -163,7 +163,16 @@ test('the Bluetooth chooser offers both clock families and connects an MHO-C303'
   sensor.dev.name = 'MHO-C303';
   app.state.bluetoothUsable = true;
   app.bluetooth.requestDevice = async (options) => {
-    assert.deepEqual(Array.from(options.filters, ({ namePrefix }) => namePrefix), ['LYWSD02', 'MHO-C303']);
+    const filters = Array.from(options.filters);
+    assert.deepEqual(filters.filter((f) => f.namePrefix).map((f) => f.namePrefix), ['LYWSD02', 'MHO-C303']);
+    const mfr = filters.filter((f) => f.manufacturerData).map((f) => f.manufacturerData[0]);
+    assert.equal(mfr.length, 4);
+    assert.deepEqual(mfr.map((entry) => entry.companyIdentifier), [0x038f, 0x038f, 0x038f, 0x038f]);
+    assert.deepEqual(
+      mfr.map((entry) => entry.dataPrefix[2] | (entry.dataPrefix[3] << 8)),
+      [0x045b, 0x16e4, 0x2542, 0x06d3]
+    );
+    assert.ok(mfr.every((entry) => Array.from(entry.mask).join(',') === '0,0,255,255'));
     assert.ok(options.optionalServices.includes('ebe0ccb0-7a0a-4b0c-8a1a-6ff2997da3a6'));
     return sensor.dev;
   };
@@ -810,4 +819,84 @@ test('a sensor-only profile refreshes measurements and cannot write the clock, u
   assert.equal(app.elements.syncBtn.disabled, false);
   await app.syncTime(false);
   assert.equal(refreshes, 1);
+});
+
+test('disconnectOnPageHide persists snapshot, stops notifications and disconnects GATT without retrying', async (t) => {
+  const app = setup(t);
+  const sensor = device('pagehide-connected');
+  let stopped = 0;
+  sensor.data.stopNotifications = async () => { stopped += 1; };
+  app.elements.autoRetry.checked = true;
+  await app.connectToDevice(sensor.dev);
+  app.state.lastTemperatureC = 13.19;
+  app.state.lastHumidity = 58;
+  app.state.lastBattery = 100;
+
+  app.disconnectOnPageHide();
+
+  assert.equal(app.state.isConnected, false);
+  assert.equal(app.state.manualDisconnect, true);
+  assert.equal(stopped, 1);
+  assert.equal(sensor.dev.gatt.disconnects, 1);
+  assert.equal(sensor.dev.gatt.connected, false);
+  assert.equal(app.state.deviceHistory['pagehide-connected'].lastTemperatureC, 13.19);
+});
+
+test('disconnectOnPageHide cancels an in-flight connection and disconnects GATT', async (t) => {
+  const app = setup(t);
+  const sensor = device('pagehide-connecting');
+  const pendingConnect = deferred();
+  const started = deferred();
+  sensor.dev.gatt.connected = false;
+  sensor.dev.gatt.connect = () => { started.resolve(); return pendingConnect.promise; };
+
+  const connecting = app.connectToDevice(sensor.dev);
+  await started.promise;
+  app.disconnectOnPageHide();
+
+  assert.equal(app.state.isConnecting, false);
+  assert.equal(sensor.dev.gatt.disconnects, 1);
+  assert.equal(await connecting, false);
+  pendingConnect.resolve(sensor.dev.gatt);
+  await ticks();
+  assert.equal(app.state.isConnected, false);
+});
+
+test('app pagehide listener delegates to disconnectOnPageHide', () => {
+  assert.match(source, /window\.addEventListener\('pagehide',\s*\(\)\s*=>\s*\{\s*disconnectOnPageHide\(\);\s*\}\);/);
+});
+
+test('chooseDevice falls back to namePrefix filters when manufacturerData is unsupported', async (t) => {
+  const app = setup(t);
+  const sensor = device('legacy-browser');
+  sensor.dev.name = 'LYWSD02MMC';
+  app.state.bluetoothUsable = true;
+  const calls = [];
+  app.bluetooth.requestDevice = async (options) => {
+    calls.push(options.filters);
+    if (options.filters.some((f) => f.manufacturerData)) {
+      throw new TypeError('manufacturerData filter not supported');
+    }
+    return sensor.dev;
+  };
+
+  await app.chooseDevice();
+
+  assert.equal(calls.length, 2);
+  assert.deepEqual(Array.from(calls[1], (f) => f.namePrefix), ['LYWSD02', 'MHO-C303']);
+  assert.equal(app.state.isConnected, true);
+  assert.equal(app.state.device, sensor.dev);
+});
+
+test('pagehide resets connection status and controls for a restored page', async (t) => {
+  const app = setup(t);
+  const sensor = device('pagehide-restored');
+  app.state.bluetoothUsable = true;
+  await app.connectToDevice(sensor.dev);
+  assert.equal(app.elements.status.dataset.state, 'connected');
+  app.disconnectOnPageHide();
+  assert.equal(app.state.isConnected, false);
+  assert.equal(app.elements.status.dataset.state, 'disconnected');
+  assert.equal(app.elements.connectBtnLabel.textContent, 'connection.detect');
+  assert.equal(app.elements.loadHistoryBtn.disabled, true);
 });

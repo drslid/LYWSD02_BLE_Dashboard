@@ -405,6 +405,8 @@
 
   function connectToDevice(...args) { return connections.connectToDevice(...args); }
 
+  function disconnectOnPageHide(...args) { return connections.disconnectOnPageHide(...args); }
+
 
   async function readInitialValues(context) {
     let drift = null;
@@ -920,7 +922,7 @@
       else void chooseDevice();
     });
     window.addEventListener('pagehide', () => {
-      if (state.isConnected) persistDeviceSnapshot(true);
+      disconnectOnPageHide();
     });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden' && state.isConnected) persistDeviceSnapshot(true);

@@ -57,6 +57,24 @@ test('cancelling a pending connection restores the controls immediately', async 
   await expect(page.locator('#syncBtn')).toBeDisabled();
 });
 
+test('a restored page shows a disconnected clock and can reconnect after pagehide', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#connectBtn').click();
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'connected');
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  expect(await page.evaluate(async () => (await navigator.bluetooth.requestDevice()).gatt.connected)).toBe(false);
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'disconnected');
+  await expect(page.locator('#connectBtnLabel')).toHaveText('Connect a clock');
+  await expect(page.locator('#syncBtn')).toBeDisabled();
+  await expect(page.locator('#loadHistoryBtn')).toBeDisabled();
+  await page.locator('#connectBtn').click();
+  await expect(page.locator('#status')).toHaveAttribute('data-state', 'connected');
+  await expect(page.locator('#temperature')).toContainText('22.40');
+});
+
 test('all nine locale pages load their scripts and Arabic keeps its RTL layout', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
