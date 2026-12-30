@@ -372,6 +372,9 @@
       stopCharacteristicNotifications(historyChar);
       stopGatt(targetDevice);
       if (secondaryDevice) stopGatt(secondaryDevice);
+      setConnectionStatus('disconnected', t('connection.disconnected'));
+      elements.retryMessage.textContent = t('retry.manual');
+      setConnectionControls();
     }
     return { cancelConnection, connectionContext, isCurrentConnection, chooseDevice, connectToDevice, disconnectManually, disconnectOnPageHide };
   }

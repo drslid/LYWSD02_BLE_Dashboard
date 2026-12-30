@@ -887,3 +887,16 @@ test('chooseDevice falls back to namePrefix filters when manufacturerData is uns
   assert.equal(app.state.isConnected, true);
   assert.equal(app.state.device, sensor.dev);
 });
+
+test('pagehide resets connection status and controls for a restored page', async (t) => {
+  const app = setup(t);
+  const sensor = device('pagehide-restored');
+  app.state.bluetoothUsable = true;
+  await app.connectToDevice(sensor.dev);
+  assert.equal(app.elements.status.dataset.state, 'connected');
+  app.disconnectOnPageHide();
+  assert.equal(app.state.isConnected, false);
+  assert.equal(app.elements.status.dataset.state, 'disconnected');
+  assert.equal(app.elements.connectBtnLabel.textContent, 'connection.detect');
+  assert.equal(app.elements.loadHistoryBtn.disabled, true);
+});
