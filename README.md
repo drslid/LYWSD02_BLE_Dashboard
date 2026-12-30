@@ -266,9 +266,12 @@ For local setup, tests and device protocol details, see the [contributor and tec
 
 Special thanks to [@drug123](https://github.com/drug123) for MHO-C303 compatibility and hardware testing ([#1](https://github.com/drslid/LYWSD02_BLE_Dashboard/pull/1)).
 
+Thanks to [@yzqb](https://github.com/yzqb) for improving discovery of unnamed clocks and releasing Bluetooth connections when leaving the dashboard ([#5](https://github.com/drslid/LYWSD02_BLE_Dashboard/pull/5)).
+
 <p>
   <a href="https://github.com/drslid"><img src="img/contributors/drslid.svg" alt="@drslid" width="64" height="64"></a>
   <a href="https://github.com/drug123"><img src="img/contributors/drug123.svg" alt="@drug123" width="64" height="64"></a>
+  <a href="https://github.com/yzqb"><img src="img/contributors/yzqb.png" alt="@yzqb" width="64" height="64"></a>
 </p>
 
 [All contributions on GitHub](https://github.com/drslid/LYWSD02_BLE_Dashboard/graphs/contributors).

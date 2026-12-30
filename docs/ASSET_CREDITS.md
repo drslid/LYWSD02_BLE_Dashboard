@@ -12,5 +12,6 @@ The code license does not replace the licenses of third-party photographs.
 | `img/devices/generated/mho-c303.webp` | Built-in Imagegen product illustration using the MHO-C303 reference above | AI-generated adaptation; reference attribution and CC BY-NC-SA 4.0 terms retained. Example display values. [Final prompt](IMAGE_PROMPTS.md#mho-c303). |
 | `img/contributors/drslid.svg` | [@drslid's GitHub avatar](https://avatars.githubusercontent.com/u/4095979?v=4) | GitHub profile avatar snapshot, displayed inside a circular SVG frame and linked to its owner. |
 | `img/contributors/drug123.svg` | [@drug123's GitHub avatar](https://avatars.githubusercontent.com/u/2583788?v=4) | GitHub profile avatar snapshot, displayed inside a circular SVG frame and linked to its owner. |
+| `img/contributors/yzqb.png` | [@yzqb's GitHub avatar](https://avatars.githubusercontent.com/u/230473379?v=4) | GitHub profile avatar snapshot, copied without modification and linked to its owner. |
 
-Contributor avatars are stored locally so both contributors remain visible independently of the cached contrib.rocks image. Replace the corresponding snapshot if a contributor wants to update their avatar.
+Contributor avatars are stored locally so all contributors remain visible independently of the cached contrib.rocks image. Replace the corresponding snapshot if a contributor wants to update their avatar.
