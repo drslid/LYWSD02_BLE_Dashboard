@@ -32,10 +32,12 @@ from .const import (
     CONF_PROTOCOL,
     CONF_UNIT,
     CONNECT_TIMEOUT,
+    FIRMWARE_REVISION_CHARACTERISTIC,
     GATT_READ_TIMEOUT,
     MAX_RECORDS,
     MEASUREMENT_CHARACTERISTIC,
     MEASUREMENT_TIMEOUT,
+    MODEL_NUMBER_CHARACTERISTIC,
     READINGS_TIMEOUT,
     RECORD_COUNT_CHARACTERISTIC,
     RECORD_IDLE_TIMEOUT,
@@ -51,6 +53,7 @@ from .protocol import (
     clock_drift,
     clock_offset,
     decode_battery,
+    decode_device_string,
     decode_measurement,
     decode_record,
     decode_record_count,
@@ -59,6 +62,7 @@ from .protocol import (
     encode_record_index,
     encode_time,
     encode_unit,
+    record_temperature_divisor,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -80,6 +84,8 @@ class ClockSession:
     battery: int | None = None
     temperature: float | None = None
     humidity: float | None = None
+    model: str | None = None
+    firmware: str | None = None
     records: dict[int, HourlyRecord] = field(default_factory=dict)
 
 
@@ -102,6 +108,9 @@ class ClockTransport:
         self._on_written = on_written
         self._format_warned = False
         self._next_record = 0
+        self._ble_name = ""
+        self._previous_model: str | None = None
+        self._previous_firmware: str | None = None
         self.unit: str | None = None
 
     async def async_write_clock(
@@ -112,10 +121,15 @@ class ClockTransport:
         *,
         next_record: int = 0,
         previous_unit: str | None = None,
+        previous_model: str | None = None,
+        previous_firmware: str | None = None,
     ) -> ClockSession:
         """Connect once to set the time and display settings, then read what the clock measured."""
         forced = deadline is not None
         self._next_record = next_record
+        self._ble_name = ble_device.name or ""
+        self._previous_model = previous_model
+        self._previous_firmware = previous_firmware
         self.unit = previous_unit
         deadline = min(deadline or float("inf"), self.hass.loop.time() + SYNC_TIMEOUT)
         try:
@@ -329,6 +343,30 @@ class ClockTransport:
                 err,
             )
 
+    async def _async_read_device_info(
+        self, client: BleakClient
+    ) -> tuple[str | None, str | None]:
+        """Read optional GATT Device Information model and firmware strings."""
+        model: str | None = None
+        firmware: str | None = None
+        for attr, uuid in (
+            ("model", MODEL_NUMBER_CHARACTERISTIC),
+            ("firmware", FIRMWARE_REVISION_CHARACTERISTIC),
+        ):
+            try:
+                async with asyncio.timeout(GATT_READ_TIMEOUT):
+                    raw = await client.read_gatt_char(uuid)
+            except (*BLEAK_RETRY_EXCEPTIONS, KeyError, ValueError, TimeoutError):
+                continue
+            decoded = decode_device_string(raw)
+            if not decoded:
+                continue
+            if attr == "model":
+                model = decoded
+            else:
+                firmware = decoded
+        return model, firmware
+
     async def _async_read_records(
         self, client: BleakClient, session: ClockSession
     ) -> None:
@@ -340,13 +378,30 @@ class ClockTransport:
         first = max(first, newest - min(session.stored_records, MAX_RECORDS) + 1)
         if first > newest:
             return
+        model, firmware = await self._async_read_device_info(client)
+        if model:
+            session.model = model
+        if firmware:
+            session.firmware = firmware
+        effective_model = model or self._previous_model or self._ble_name or self.name
+        effective_firmware = firmware or self._previous_firmware
+        temperature_divisor = record_temperature_divisor(
+            effective_model, effective_firmware
+        )
+        if temperature_divisor is None:
+            _LOGGER.warning(
+                "%s skipped hourly records because firmware revision could not be verified for %s; retry sync to read Device Information (0x180A)",
+                self.name,
+                effective_model or "unnamed clock",
+            )
+            return
         received = asyncio.Event()
 
         def _recorded(
             _characteristic: BleakGATTCharacteristic, data: bytearray
         ) -> None:
             try:
-                record = decode_record(data)
+                record = decode_record(data, temperature_divisor=temperature_divisor)
             except ValueError:
                 return
             # Records after the newest one were stamped after this sync set the time.

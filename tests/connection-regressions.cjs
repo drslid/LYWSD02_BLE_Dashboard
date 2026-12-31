@@ -174,6 +174,7 @@ test('the Bluetooth chooser offers both clock families and connects an MHO-C303'
     );
     assert.ok(mfr.every((entry) => Array.from(entry.mask).join(',') === '0,0,255,255'));
     assert.ok(options.optionalServices.includes('ebe0ccb0-7a0a-4b0c-8a1a-6ff2997da3a6'));
+    assert.ok(options.optionalServices.includes('0000180a-0000-1000-8000-00805f9b34fb'));
     return sensor.dev;
   };
 
@@ -899,4 +900,186 @@ test('pagehide resets connection status and controls for a restored page', async
   assert.equal(app.elements.status.dataset.state, 'disconnected');
   assert.equal(app.elements.connectBtnLabel.textContent, 'connection.detect');
   assert.equal(app.elements.loadHistoryBtn.disabled, true);
+});
+
+function gattText(text) {
+  const bytes = Uint8Array.from(text, (ch) => ch.charCodeAt(0));
+  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+}
+
+function makeHistoryService(frames) {
+  const countBuf = new ArrayBuffer(8);
+  const countView = new DataView(countBuf);
+  countView.setUint32(0, frames.length, true);
+  countView.setUint32(4, frames.length, true);
+  const listeners = new Set();
+  const historyChar = {
+    addEventListener(_, listener) { listeners.add(listener); },
+    removeEventListener(_, listener) { listeners.delete(listener); },
+    async startNotifications() {
+      for (const frame of frames) {
+        queueMicrotask(() => {
+          for (const listener of listeners) listener({ target: { value: frame } });
+        });
+      }
+    },
+    async stopNotifications() {}
+  };
+  return {
+    async getCharacteristic(uuid) {
+      if (uuid.includes('ccb9')) return { async readValue() { return countView; } };
+      if (uuid.includes('ccba')) return { async writeValueWithResponse() {} };
+      if (uuid.includes('ccbc')) return historyChar;
+      return { addEventListener() {}, removeEventListener() {}, async startNotifications() {} };
+    }
+  };
+}
+
+function attachDeviceInfo(sensor, { model = '', firmware = '' } = {}) {
+  const disService = {
+    async getCharacteristic(uuid) {
+      if (uuid.includes('2a24') && model) return { async readValue() { return gattText(`${model}\0`); } };
+      if (uuid.includes('2a26') && firmware) return { async readValue() { return gattText(`${firmware}\0`); } };
+      throw new Error('Characteristic not found');
+    }
+  };
+  const originalGetPrimaryService = sensor.dev.gatt.getPrimaryService.bind(sensor.dev.gatt);
+  sensor.dev.gatt.getPrimaryService = async (uuid) => (uuid && uuid.includes('180a') ? disService : originalGetPrimaryService(uuid));
+}
+
+function historyFrame(index, timestamp, maxRaw, maxHum, minRaw, minHum) {
+  const buf = new ArrayBuffer(14);
+  const view = new DataView(buf);
+  view.setUint32(0, index, true);
+  view.setUint32(4, timestamp, true);
+  view.setInt16(8, maxRaw, true);
+  view.setUint8(10, maxHum);
+  view.setInt16(11, minRaw, true);
+  view.setUint8(13, minHum);
+  return view;
+}
+
+test('original LYWSD02 moved from cold to warm keeps hundredth-degree history scale', async (t) => {
+  const app = setup(t);
+  const sensor = device('orig-cold-to-warm');
+  sensor.dev.name = 'LYWSD02';
+  sensor.service = makeHistoryService([historyFrame(1, 1798540800, 230, 60, 210, 50)]);
+  attachDeviceInfo(sensor, { model: 'LYWSD02', firmware: '1.1.2_0085' });
+  install(app, sensor);
+  app.state.lastTemperatureC = 22.4;
+  await app.loadHistory();
+  assert.equal(app.state.historyRecords[0].minTemperature, 2.1);
+  assert.equal(app.state.historyRecords[0].maxTemperature, 2.3);
+});
+
+test('LYWSD02MMC decodes tenth-degree history below 2.5 C and without a live measurement', async (t) => {
+  for (const liveTemp of [1.5, null]) {
+    const app = setup(t);
+    const sensor = device(`mmc-cold-${liveTemp}`);
+    sensor.dev.name = 'LYWSD02MMC';
+    sensor.service = makeHistoryService([historyFrame(1, 1798540800, 20, 60, 10, 50)]);
+    attachDeviceInfo(sensor, { model: 'LYWSD02MMC', firmware: '2.0.1_0021' });
+    install(app, sensor);
+    app.state.lastTemperatureC = liveTemp;
+    await app.loadHistory();
+    assert.equal(app.state.historyRecords[0].minTemperature, 1);
+    assert.equal(app.state.historyRecords[0].maxTemperature, 2);
+  }
+});
+
+test('unnamed LYWSD02MMC identified via GATT Device Information uses tenth-degree history scale', async (t) => {
+  const app = setup(t);
+  const sensor = device('mmc-unnamed');
+  sensor.dev.name = '';
+  sensor.service = makeHistoryService([
+    historyFrame(1, 1798537200, 148, 60, 129, 55),
+    historyFrame(2, 1798540800, 153, 75, 131, 56)
+  ]);
+  attachDeviceInfo(sensor, { model: 'LYWSD02MMC', firmware: '2.0.1_0021' });
+  install(app, sensor);
+  app.state.lastTemperatureC = 13.19;
+  await app.loadHistory();
+  assert.equal(app.state.historyRecords[0].minTemperature, 13.1);
+  assert.equal(app.state.historyRecords[0].maxTemperature, 15.3);
+  assert.equal(app.state.historyRecords[1].minTemperature, 12.9);
+  assert.equal(app.state.historyRecords[1].maxTemperature, 14.8);
+});
+
+test('MHO-C303 and legacy 1.x firmware preserve hundredth-degree history decoding', async (t) => {
+  for (const [name, dis] of [
+    ['MHO-C303', { model: 'MHO-C303', firmware: '1.0.0' }],
+    ['LYWSD02MMC', { model: 'LYWSD02MMC', firmware: '1.1.2_0085' }]
+  ]) {
+    const app = setup(t);
+    const sensor = device(`hundredths-${name}`);
+    sensor.dev.name = name;
+    sensor.service = makeHistoryService([historyFrame(1, 1798540800, 2350, 60, 2100, 45)]);
+    attachDeviceInfo(sensor, dis);
+    install(app, sensor);
+    await app.loadHistory();
+    assert.equal(app.state.historyRecords[0].minTemperature, 21);
+    assert.equal(app.state.historyRecords[0].maxTemperature, 23.5);
+  }
+});
+
+test('LYWSD02MMC refuses ambiguous history when Device Information is denied or firmware is unreadable', async (t) => {
+  for (const mode of ['denied', 'missing-firmware']) {
+    const app = setup(t);
+    const sensor = device(`mmc-unverified-${mode}`);
+    sensor.dev.name = 'LYWSD02MMC';
+    let historySubscribed = false;
+    const baseService = makeHistoryService([historyFrame(1, 1798540800, 2350, 60, 2100, 45)]);
+    sensor.service = {
+      async getCharacteristic(uuid) {
+        if (uuid.includes('ccbc')) historySubscribed = true;
+        return baseService.getCharacteristic(uuid);
+      }
+    };
+    const originalGetPrimaryService = sensor.dev.gatt.getPrimaryService.bind(sensor.dev.gatt);
+    if (mode === 'denied') {
+      sensor.dev.gatt.getPrimaryService = async (uuid) => {
+        if (uuid && uuid.includes('180a')) throw Object.assign(new Error('Origin is not allowed to access service'), { name: 'SecurityError' });
+        return originalGetPrimaryService(uuid);
+      };
+    } else {
+      attachDeviceInfo(sensor, { model: 'LYWSD02MMC', firmware: '' });
+    }
+    install(app, sensor);
+    await app.loadHistory();
+    assert.equal(historySubscribed, false);
+    assert.deepEqual(Array.from(app.state.historyRecords), []);
+    assert.ok(app.logs.some((entry) => entry.startsWith('warning:')));
+    if (mode === 'denied') {
+      assert.match(app.elements.historyStatus.textContent, /0x180A|re-select/i);
+    }
+  }
+});
+
+test('previously verified LYWSD02MMC firmware is reused when Device Information is later unavailable', async (t) => {
+  for (const [firmware, minRaw, maxRaw, expectedMin, expectedMax] of [
+    ['1.1.2_0085', 2100, 2350, 21, 23.5],
+    ['2.0.1_0021', 131, 153, 13.1, 15.3]
+  ]) {
+    const app = setup(t);
+    const sensor = device(`mmc-cached-${firmware}`);
+    sensor.dev.name = 'LYWSD02MMC';
+    sensor.service = makeHistoryService([historyFrame(1, 1798540800, maxRaw, 60, minRaw, 45)]);
+    attachDeviceInfo(sensor, { model: 'LYWSD02MMC', firmware });
+    install(app, sensor);
+    await app.loadHistory();
+    assert.equal(app.state.historyRecords[0].minTemperature, expectedMin);
+    assert.equal(app.state.historyRecords[0].maxTemperature, expectedMax);
+    assert.equal(app.state.deviceHistory[sensor.dev.id].firmware, firmware);
+
+    // Next read loses 0x180A access (e.g. SecurityError on reconnect), but persisted firmware remains valid.
+    const originalGetPrimaryService = sensor.dev.gatt.getPrimaryService.bind(sensor.dev.gatt);
+    sensor.dev.gatt.getPrimaryService = async (uuid) => {
+      if (uuid && uuid.includes('180a')) throw Object.assign(new Error('Denied'), { name: 'SecurityError' });
+      return originalGetPrimaryService(uuid);
+    };
+    app.state.historyRecords = [];
+    await app.loadHistory();
+    assert.equal(app.state.historyRecords[0].minTemperature, expectedMin);
+    assert.equal(app.state.historyRecords[0].maxTemperature, expectedMax);
+  }
 });

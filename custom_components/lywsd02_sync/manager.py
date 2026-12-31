@@ -114,6 +114,8 @@ class ClockSyncManager:
         self.battery: int | None = None
         self.temperature: float | None = None
         self.humidity: float | None = None
+        self.device_model: str | None = None
+        self.firmware_revision: str | None = None
         self._pvvx_hardware: int | None = None
         # Hourly records of the 24 hours before the last sync, by the UTC hour they cover.
         self.recent: dict[datetime, HourlyRecord] = {}
@@ -274,6 +276,7 @@ class ClockSyncManager:
                 session = await self._transport.async_write_clock(
                     ble_device, settings, deadline,
                     next_record=self._next_record, previous_unit=self.unit,
+                    previous_model=self.device_model, previous_firmware=self.firmware_revision,
                 )
         except _NotHeard:
             raise
@@ -292,6 +295,10 @@ class ClockSyncManager:
             # A reading that failed this time keeps its last value.
             if (value := getattr(session, reading)) is not None:
                 setattr(self, reading, value)
+        if session.model:
+            self.device_model = session.model
+        if session.firmware:
+            self.firmware_revision = session.firmware
         self._pending_records.update(self._async_place_records(session, now))
         self._synced_offset = utc_offset_minutes(self.last_sync)
         self._applied = settings

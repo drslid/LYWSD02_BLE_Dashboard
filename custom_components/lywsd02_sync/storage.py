@@ -58,6 +58,8 @@ class ClockSyncStorage:
             "battery",
             "temperature",
             "humidity",
+            "device_model",
+            "firmware_revision",
             "clock_verified",
         ):
             setattr(manager, name, stored.get(name))
@@ -99,6 +101,8 @@ class ClockSyncStorage:
                 "battery": manager.battery,
                 "temperature": manager.temperature,
                 "humidity": manager.humidity,
+                "device_model": manager.device_model,
+                "firmware_revision": manager.firmware_revision,
                 "recent": _serialize(manager.recent),
                 "pending_records": _serialize(manager._pending_records),
                 "next_record": manager._next_record,

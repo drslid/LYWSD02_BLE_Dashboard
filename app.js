@@ -3,6 +3,9 @@
 
   const UUIDS = {
     service: 'ebe0ccb0-7a0a-4b0c-8a1a-6ff2997da3a6',
+    deviceInformation: '0000180a-0000-1000-8000-00805f9b34fb',
+    modelNumber: '00002a24-0000-1000-8000-00805f9b34fb',
+    firmwareRevision: '00002a26-0000-1000-8000-00805f9b34fb',
     time: 'ebe0ccb7-7a0a-4b0c-8a1a-6ff2997da3a6',
     recordCount: 'ebe0ccb9-7a0a-4b0c-8a1a-6ff2997da3a6',
     recordIndex: 'ebe0ccba-7a0a-4b0c-8a1a-6ff2997da3a6',
@@ -654,16 +657,78 @@
     }
   }
 
-  function parseHistoryRecord(value) {
+  function decodeGattString(value) {
+    if (!value || !value.byteLength) return '';
+    const bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+    let end = bytes.length;
+    while (end > 0 && bytes[end - 1] === 0) end -= 1;
+    const slice = bytes.subarray(0, end);
+    if (typeof TextDecoder === 'function') return new TextDecoder('utf-8').decode(slice).trim();
+    return String.fromCharCode(...slice).trim();
+  }
+
+  function historyTemperatureDivisor(model, firmware = '') {
+    const normalizedModel = String(model || '').trim().toUpperCase();
+    const normalizedFirmware = String(firmware || '').trim();
+    if (!normalizedModel) return null;
+    if (normalizedModel.startsWith('LYWSD02MMC')) {
+      const match = /^(\d+)\./.exec(normalizedFirmware);
+      if (!match) return null;
+      const major = Number(match[1]);
+      if (major >= 2) return 10;
+      if (major === 1) return 100;
+      return null;
+    }
+    return 100;
+  }
+
+  async function readDeviceInformation(context) {
+    const info = { model: '', firmware: '', denied: false };
+    if (typeof context.device?.gatt?.getPrimaryService !== 'function') return info;
+    let dis;
+    try {
+      dis = await context.device.gatt.getPrimaryService(UUIDS.deviceInformation);
+    } catch (error) {
+      if (error?.name === 'SecurityError') info.denied = true;
+      return info;
+    }
+    if (!dis || !isCurrentConnection(context) || typeof dis.getCharacteristic !== 'function') return info;
+    for (const [key, uuid] of [['model', UUIDS.modelNumber], ['firmware', UUIDS.firmwareRevision]]) {
+      try {
+        const characteristic = await dis.getCharacteristic(uuid);
+        if (!isCurrentConnection(context)) return info;
+        if (!characteristic || typeof characteristic.readValue !== 'function') continue;
+        info[key] = decodeGattString(await characteristic.readValue());
+      } catch (error) {
+        if (error?.name === 'SecurityError') info.denied = true;
+      }
+    }
+    return info;
+  }
+
+  function rememberVerifiedDeviceInfo(device, info) {
+    if (!device?.id || (!info.model && !info.firmware)) return;
+    const previous = historyRecord(device.id, device.name || info.model || 'LYWSD02');
+    state.deviceHistory[device.id] = {
+      ...previous,
+      id: device.id,
+      name: device.name || previous.name || info.model || 'LYWSD02',
+      model: info.model || previous.model || '',
+      firmware: info.firmware || previous.firmware || ''
+    };
+    storeObject(DEVICE_HISTORY_KEY, state.deviceHistory);
+  }
+
+  function parseHistoryRecord(value, temperatureDivisor = 100) {
     if (!value || value.byteLength < 14) return null;
     return {
       index: value.getUint32(0, true), timestamp: value.getUint32(4, true),
-      maxTemperature: value.getInt16(8, true) / 100, maxHumidity: value.getUint8(10),
-      minTemperature: value.getInt16(11, true) / 100, minHumidity: value.getUint8(13)
+      maxTemperature: value.getInt16(8, true) / temperatureDivisor, maxHumidity: value.getUint8(10),
+      minTemperature: value.getInt16(11, true) / temperatureDivisor, minHumidity: value.getUint8(13)
     };
   }
 
-  async function collectHistory(characteristic, expectedCount, context) {
+  async function collectHistory(characteristic, expectedCount, context, temperatureDivisor = 100) {
     const records = new Map();
     let idleTimer;
     let hardTimer;
@@ -682,7 +747,7 @@
     };
     const handleRecord = (event) => {
       if (!isCurrentConnection(context)) return;
-      const record = parseHistoryRecord(event.target.value);
+      const record = parseHistoryRecord(event.target.value, temperatureDivisor);
       if (!record) return;
       records.set(record.index, record);
       if (records.size >= expectedCount) finishCollection();
@@ -742,6 +807,23 @@
         log(t('log.historyNone'), 'warning');
         return;
       }
+      const deviceInfo = await readDeviceInformation(context);
+      if (!isCurrentConnection(context)) return;
+      rememberVerifiedDeviceInfo(context.device, deviceInfo);
+      const savedDevice = state.deviceHistory[context.device?.id];
+      const model = deviceInfo.model || savedDevice?.model || context.device?.name || '';
+      const firmware = deviceInfo.firmware || savedDevice?.firmware || '';
+      const divisor = historyTemperatureDivisor(model, firmware);
+      if (divisor === null) {
+        state.historyRecords = [];
+        renderHistory();
+        const reason = deviceInfo.denied
+          ? 'Device Information (0x180A) access was denied. Re-select the clock to authorize Device Information and read its firmware version.'
+          : 'Could not verify clock firmware revision to determine the hourly temperature scale. Retry reading history or re-select the clock.';
+        elements.historyStatus.textContent = reason;
+        log(t('log.historyFailed', { error: reason }), 'warning');
+        return;
+      }
       const expected = Math.min(Number(elements.historyLimit.value), storedRecords);
       const indexPayload = new ArrayBuffer(4);
       new DataView(indexPayload).setUint32(0, Math.max(0, totalRecords - expected + 1), true);
@@ -752,7 +834,7 @@
       const historyCharacteristic = await context.service.getCharacteristic(UUIDS.history);
       if (!isCurrentConnection(context)) return;
       state.historyCharacteristic = historyCharacteristic;
-      const records = await collectHistory(historyCharacteristic, expected, context);
+      const records = await collectHistory(historyCharacteristic, expected, context, divisor);
       if (!isCurrentConnection(context)) return;
       state.historyRecords = records;
       state.historyRecords.sort((left, right) => right.index - left.index);
