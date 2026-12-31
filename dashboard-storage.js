@@ -43,6 +43,8 @@
         normalized[id] = {
           id,
           name: String(record.name || 'LYWSD02'),
+          model: String(record.model || ''),
+          firmware: String(record.firmware || ''),
           profile: profiles.includes(record.profile) ? record.profile : 'stock',
           alias: String(record.alias || aliases[id] || ''),
           lastConnected: Number(record.lastConnected || 0),
@@ -54,7 +56,7 @@
       });
       Object.entries(aliases).forEach(([id, alias]) => {
         if (!normalized[id]) {
-          normalized[id] = { id, name: 'LYWSD02', alias, lastConnected: 0, connections: 0, lastTemperatureC: null, lastHumidity: null, lastBattery: null };
+          normalized[id] = { id, name: 'LYWSD02', model: '', firmware: '', alias, lastConnected: 0, connections: 0, lastTemperatureC: null, lastHumidity: null, lastBattery: null };
         }
       });
       return normalized;

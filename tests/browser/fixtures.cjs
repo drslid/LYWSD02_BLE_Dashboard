@@ -38,8 +38,8 @@ async function installBluetooth(page) {
             value.setUint32(0, index, true);
             value.setUint32(4, Math.floor(Date.now() / 3600000) * 3600 - (historyCount() - index + 1) * 3600, true);
             const variation = historyCount() > 2 ? Math.sin((index - 6) / 4) : 0;
-            value.setInt16(8, Math.round(2350 + variation * 160), true); value.setUint8(10, Math.round(60 - variation * 7));
-            value.setInt16(11, Math.round(2100 + variation * 120), true); value.setUint8(13, Math.round(40 - variation * 5));
+            value.setInt16(8, Math.round(235 + variation * 16), true); value.setUint8(10, Math.round(60 - variation * 7));
+            value.setInt16(11, Math.round(210 + variation * 12), true); value.setUint8(13, Math.round(40 - variation * 5));
             queueMicrotask(() => this.emit(frame));
           }
         }
@@ -50,6 +50,14 @@ async function installBluetooth(page) {
     const ids = { ccb7: 'time', ccbe: 'unit', ccc4: 'battery', ccb9: 'count', ccba: 'index', ccbc: 'history', ccc1: 'measurement' };
     const characteristics = new Map(Object.entries(ids).map(([id, kind]) => [id, new Characteristic(kind)]));
     const service = { async getCharacteristic(id) { return characteristics.get(id.slice(4, 8)); } };
+    const encodeText = (text) => dataView(Uint8Array.from(text, (ch) => ch.charCodeAt(0)));
+    const disValues = { '2a24': 'LYWSD02MMC', '2a26': '2.0.1_0021' };
+    const disService = {
+      async getCharacteristic(id) {
+        const text = disValues[id.slice(4, 8)];
+        return text ? { async readValue() { return encodeText(text); } } : undefined;
+      }
+    };
     const device = new EventTarget();
     device.id = 'browser-test-clock'; device.name = 'LYWSD02MMC';
     device.gatt = {
@@ -60,7 +68,7 @@ async function installBluetooth(page) {
         return this;
       },
       disconnect() { this.connected = false; device.dispatchEvent(new Event('gattserverdisconnected')); },
-      async getPrimaryService() { return service; }
+      async getPrimaryService(id) { return id && id.includes('180a') ? disService : service; }
     };
     const bluetooth = new EventTarget();
     bluetooth.getAvailability = async () => true;

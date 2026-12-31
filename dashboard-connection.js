@@ -127,7 +127,7 @@
             }]
           }))
         ];
-        const optionalServices = [UUIDS.service, '00001f10-0000-1000-8000-00805f9b34fb', '0000180f-0000-1000-8000-00805f9b34fb', '22210000-554a-4546-5542-46534450464d', '226c0000-6476-4566-7562-66734470666d', '00001204-0000-1000-8000-00805f9b34fb'];
+        const optionalServices = [UUIDS.service, UUIDS.deviceInformation, '00001f10-0000-1000-8000-00805f9b34fb', '0000180f-0000-1000-8000-00805f9b34fb', '22210000-554a-4546-5542-46534450464d', '226c0000-6476-4566-7562-66734470666d', '00001204-0000-1000-8000-00805f9b34fb'];
         const requestOptions = extended ? { acceptAllDevices: true, optionalServices } : { filters: stockFilters, optionalServices };
         try {
           selectedDevice = await connectionStep(navigator.bluetooth.requestDevice(requestOptions), task);

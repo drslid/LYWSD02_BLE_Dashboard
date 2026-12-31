@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 import math
+import re
 import struct
 
 from .const import FORMAT_12H, UNIT_CELSIUS, UNIT_FAHRENHEIT
@@ -90,7 +91,37 @@ def encode_record_index(index: int) -> bytes:
     return struct.pack("<I", index)
 
 
-def decode_record(value: bytes | bytearray) -> HourlyRecord:
+def decode_device_string(value: bytes | bytearray) -> str:
+    """Decode a UTF-8 Device Information string, stripping trailing NUL padding and whitespace."""
+    return bytes(value).decode("utf-8", errors="ignore").rstrip("\x00").strip()
+
+
+def record_temperature_divisor(model: str | None, firmware: str | None = None) -> int | None:
+    """Return the hourly record temperature divisor for a stock clock model/firmware.
+
+    Original LYWSD02 and MHO-C303 store hourly history temperatures in hundredths of a degree
+    (divisor 100). LYWSD02MMC 2.x+ firmware (verified on 2.0.1_0021 / F4_QT / 0x2542) stores
+    tenths (10), whereas legacy 1.x firmware stores hundredths (100). When a LYWSD02MMC or
+    unnamed clock has no verified firmware revision, return None rather than guessing.
+    """
+    normalized_model = (model or "").strip().upper()
+    normalized_firmware = (firmware or "").strip()
+    if not normalized_model:
+        return None
+    if normalized_model.startswith("LYWSD02MMC"):
+        match = re.match(r"^(\d+)\.", normalized_firmware)
+        if not match:
+            return None
+        major = int(match.group(1))
+        if major >= 2:
+            return 10
+        if major == 1:
+            return 100
+        return None
+    return 100 if re.match(r"^(LYWSD02|MHO-C303)(?:$|[ _-])", normalized_model) else None
+
+
+def decode_record(value: bytes | bytearray, *, temperature_divisor: int = 100) -> HourlyRecord:
     """Return one hourly record: index, clock time, then maximum and minimum values."""
     if len(value) < 14:
         raise ValueError("Incomplete hourly record")
@@ -98,7 +129,12 @@ def decode_record(value: bytes | bytearray) -> HourlyRecord:
         "<IIhBhB", value
     )
     return HourlyRecord(
-        index, timestamp, max_temperature / 100, max_humidity, min_temperature / 100, min_humidity
+        index,
+        timestamp,
+        max_temperature / temperature_divisor,
+        max_humidity,
+        min_temperature / temperature_divisor,
+        min_humidity,
     )
 
 

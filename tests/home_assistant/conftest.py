@@ -23,14 +23,16 @@ from homeassistant.setup import async_setup_component
 
 from custom_components.lywsd02_sync.const import (
     BATTERY_CHARACTERISTIC,
+    FIRMWARE_REVISION_CHARACTERISTIC,
     MEASUREMENT_CHARACTERISTIC,
+    MODEL_NUMBER_CHARACTERISTIC,
     RECORD_COUNT_CHARACTERISTIC,
     RECORD_INDEX_CHARACTERISTIC,
     RECORDS_CHARACTERISTIC,
     TIME_CHARACTERISTIC,
     UNIT_CHARACTERISTIC,
 )
-from custom_components.lywsd02_sync.protocol import HourlyRecord
+from custom_components.lywsd02_sync.protocol import HourlyRecord, record_temperature_divisor
 
 ADDRESS = "E7:2E:01:AB:CD:EF"
 TITLE = "LYWSD02 (CDEF)"
@@ -59,6 +61,8 @@ class FakeClock:
 
     def __init__(self) -> None:
         self.mmc = False
+        self.model_number: bytes | None = None
+        self.firmware_revision: bytes | None = None
         self.value = bytes(5)
         self.unit = bytes([0xFF])
         self.battery = bytes([87])
@@ -82,6 +86,12 @@ class FakeClock:
         if uuid == RECORD_COUNT_CHARACTERISTIC:
             newest = self.records[-1].index if self.records else 0
             return bytearray(struct.pack("<II", newest, len(self.records)))
+        if uuid == MODEL_NUMBER_CHARACTERISTIC:
+            model = self.model_number if self.model_number is not None else (b"LYWSD02MMC\x00" if self.mmc else b"LYWSD02\x00")
+            return bytearray(model)
+        if uuid == FIRMWARE_REVISION_CHARACTERISTIC:
+            firmware = self.firmware_revision if self.firmware_revision is not None else (b"2.0.1_0021\x00" if self.mmc else b"1.1.2_0085\x00")
+            return bytearray(firmware)
         values = {UNIT_CHARACTERISTIC: self.unit, BATTERY_CHARACTERISTIC: self.battery, TIME_CHARACTERISTIC: self.value}
         return bytearray(values[uuid])
 
@@ -117,15 +127,18 @@ class FakeClock:
                 loop.call_soon(callback, None, bytearray(struct.pack("<hB", round(temperature * 100), humidity)))
             return
         assert uuid == RECORDS_CHARACTERISTIC
+        model = (self.model_number if self.model_number is not None else (b"LYWSD02MMC" if self.mmc else b"LYWSD02")).decode("utf-8", errors="ignore").rstrip("\x00")
+        firmware = (self.firmware_revision if self.firmware_revision is not None else (b"2.0.1_0021" if self.mmc else b"1.1.2_0085")).decode("utf-8", errors="ignore").rstrip("\x00")
+        scale = record_temperature_divisor(model, firmware) or 100
         for record in self.records:
             if record.index >= (self.first_record_sent or 0):
                 value = struct.pack(
                     "<IIhBhB",
                     record.index,
                     record.timestamp,
-                    round(record.max_temperature * 100),
+                    round(record.max_temperature * scale),
                     record.max_humidity,
-                    round(record.min_temperature * 100),
+                    round(record.min_temperature * scale),
                     record.min_humidity,
                 )
                 loop.call_soon(callback, None, bytearray(value))

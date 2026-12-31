@@ -20,6 +20,8 @@ from pytest_homeassistant_custom_component.components.recorder.common import (
     async_wait_recording_done,
 )
 
+from custom_components.lywsd02_sync.const import FIRMWARE_REVISION_CHARACTERISTIC
+from custom_components.lywsd02_sync.protocol import HourlyRecord
 from custom_components.lywsd02_sync.records import (
     async_import_records,
     record_statistic_id,
@@ -181,3 +183,112 @@ async def test_failed_statistics_import_is_recovered_without_another_ble_connect
     statistics = await hourly_statistics(hass, "temperature_records")
     assert len(statistics) == 1
     assert statistics[0]["start"] == hour.timestamp()
+
+
+async def test_original_lywsd02_cold_history_is_not_rescaled_in_warm_room(
+    recorder_mock: Recorder,
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    ble: BluetoothHarness,
+    clock: FakeClock,
+) -> None:
+    """A plain LYWSD02 moved from 2.1-2.3 C into a 22.4 C room keeps hundredth-degree statistics."""
+    freezer.move_to("2026-09-29 10:59:59+00:00")
+    ble.proxy().hear(name="LYWSD02")
+    clock.mmc = False
+    clock.measurement = (22.4, 48)
+    clock.value = struct.pack("<Ib", now_timestamp(), 2)
+    hour = datetime(2026, 9, 29, 9, tzinfo=UTC)
+    clock.records = [HourlyRecord(10, int(hour.timestamp()), 2.3, 60, 2.1, 50)]
+    await setup_clock(hass)
+    await async_wait_recording_done(hass)
+
+    statistics = await hourly_statistics(hass, "temperature_records")
+    assert len(statistics) == 1
+    assert statistics[0]["min"] == pytest.approx(2.1)
+    assert statistics[0]["max"] == pytest.approx(2.3)
+
+
+async def test_lywsd02mmc_tenth_degree_records_work_below_2_5_c_without_live_measurement(
+    recorder_mock: Recorder,
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    ble: BluetoothHarness,
+    clock: FakeClock,
+) -> None:
+    """LYWSD02MMC tenth-degree history decodes accurately below 2.5 C even when measurement is unavailable."""
+    freezer.move_to("2026-09-29 10:59:59+00:00")
+    ble.proxy().hear(name="LYWSD02MMC")
+    clock.mmc = True
+    clock.measurement = None
+    clock.value = struct.pack("<Ib", now_timestamp(), 2)
+    hour = datetime(2026, 9, 29, 9, tzinfo=UTC)
+    clock.records = [HourlyRecord(10, int(hour.timestamp()), 2.0, 60, 1.0, 50)]
+    with patch("custom_components.lywsd02_sync.transport.MEASUREMENT_TIMEOUT", 0):
+        await setup_clock(hass)
+    await async_wait_recording_done(hass)
+
+    statistics = await hourly_statistics(hass, "temperature_records")
+    assert len(statistics) == 1
+    assert statistics[0]["min"] == pytest.approx(1.0)
+    assert statistics[0]["max"] == pytest.approx(2.0)
+
+
+async def test_lywsd02mmc_skips_records_when_firmware_cannot_be_verified(
+    recorder_mock: Recorder,
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    ble: BluetoothHarness,
+    clock: FakeClock,
+) -> None:
+    """Legacy hundredth-degree MMC records are skipped rather than imported 10x too high when firmware is unreadable."""
+    freezer.move_to("2026-09-29 10:59:59+00:00")
+    ble.proxy().hear(name="LYWSD02MMC")
+    clock.mmc = True
+    clock.firmware_revision = b"1.1.2_0085\x00"
+    clock.unreadable = {FIRMWARE_REVISION_CHARACTERISTIC}
+    clock.value = struct.pack("<Ib", now_timestamp(), 2)
+    hour = datetime(2026, 9, 29, 9, tzinfo=UTC)
+    clock.records = [HourlyRecord(10, int(hour.timestamp()), 23.5, 60, 21.0, 45)]
+    entry = await setup_clock(hass)
+    await async_wait_recording_done(hass)
+
+    assert entry.runtime_data._next_record == 0
+    assert await hourly_statistics(hass, "temperature_records") == []
+
+
+async def test_lywsd02mmc_reuses_persisted_firmware_when_subsequent_read_fails(
+    recorder_mock: Recorder,
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    ble: BluetoothHarness,
+    clock: FakeClock,
+) -> None:
+    """Once MMC firmware is verified and stored, a later unreadable firmware read still imports accurately."""
+    freezer.move_to("2026-09-29 10:59:59+00:00")
+    proxy = ble.proxy()
+    proxy.hear(name="LYWSD02MMC")
+    clock.mmc = True
+    clock.firmware_revision = b"2.0.1_0021\x00"
+    clock.value = struct.pack("<Ib", now_timestamp(), 2)
+    first_hour = datetime(2026, 9, 29, 9, tzinfo=UTC)
+    clock.records = [HourlyRecord(10, int(first_hour.timestamp()), 15.3, 75, 13.1, 56)]
+    await setup_clock(hass)
+    await async_wait_recording_done(hass)
+
+    # Next hour sync loses firmware characteristic access; persisted 2.0.1_0021 still decodes tenths.
+    freezer.move_to("2026-09-29 11:20:00+00:00")
+    clock.unreadable = {FIRMWARE_REVISION_CHARACTERISTIC}
+    clock.value = struct.pack("<Ib", now_timestamp(), 2)
+    second_hour = datetime(2026, 9, 29, 10, tzinfo=UTC)
+    clock.records.append(HourlyRecord(11, int(second_hour.timestamp()), 2.0, 60, 1.0, 50))
+    proxy.hear(name="LYWSD02MMC")
+    await press(hass)
+    await async_wait_recording_done(hass)
+
+    statistics = await hourly_statistics(hass, "temperature_records")
+    assert len(statistics) == 2
+    assert statistics[0]["min"] == pytest.approx(13.1)
+    assert statistics[0]["max"] == pytest.approx(15.3)
+    assert statistics[1]["min"] == pytest.approx(1.0)
+    assert statistics[1]["max"] == pytest.approx(2.0)
