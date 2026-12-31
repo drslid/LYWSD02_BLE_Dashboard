@@ -679,7 +679,7 @@
       if (major === 1) return 100;
       return null;
     }
-    return 100;
+    return /^(LYWSD02|MHO-C303)(?:$|[ _-])/.test(normalizedModel) ? 100 : null;
   }
 
   async function readDeviceInformation(context) {
@@ -817,9 +817,7 @@
       if (divisor === null) {
         state.historyRecords = [];
         renderHistory();
-        const reason = deviceInfo.denied
-          ? 'Device Information (0x180A) access was denied. Re-select the clock to authorize Device Information and read its firmware version.'
-          : 'Could not verify clock firmware revision to determine the hourly temperature scale. Retry reading history or re-select the clock.';
+        const reason = t(deviceInfo.denied ? 'history.reselect' : 'history.unverified');
         elements.historyStatus.textContent = reason;
         log(t('log.historyFailed', { error: reason }), 'warning');
         return;

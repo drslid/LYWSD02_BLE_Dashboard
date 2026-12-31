@@ -383,7 +383,7 @@ class ClockTransport:
             session.model = model
         if firmware:
             session.firmware = firmware
-        effective_model = model or self._previous_model or self._ble_name or self.name
+        effective_model = model or self._previous_model or self._ble_name
         effective_firmware = firmware or self._previous_firmware
         temperature_divisor = record_temperature_divisor(
             effective_model, effective_firmware

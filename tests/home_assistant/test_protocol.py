@@ -132,6 +132,8 @@ def test_record_temperature_divisor_uses_confirmed_model_and_firmware() -> None:
     assert record_temperature_divisor("LYWSD02MMC", None) is None
     assert record_temperature_divisor("LYWSD02MMC", "") is None
     assert record_temperature_divisor("", None) is None
+    assert record_temperature_divisor("Kitchen", "2.0.1_0021") is None
+    assert record_temperature_divisor("AA:BB:CC:DD:EE:FF", None) is None
 
     # Original LYWSD02 cold records (2.1-2.3 C) stay hundredths.
     cold_orig = struct.pack("<IIhBhB", 1, 1798540800, 230, 60, 210, 50)

@@ -672,7 +672,9 @@
       "ios.setup": "Requires iOS / iPadOS 18 or later. Open this page in Safari, allow the extension only on drslid.github.io, grant Bluetooth access, then reload.",
       "ios.firstTest": "For a first test, turn off automatic clock correction before connecting, then check live readings.",
       "ios.privacy": "Read beacio’s privacy policy",
-      "ios.install": "View the beacio setup guide"
+      "ios.install": "View the beacio setup guide",
+      "history.reselect": "Access denied. Select the clock again to allow access to device information.",
+      "history.unverified": "Could not verify the model or firmware. Retry or select the clock again."
     },
     "fr": {
       "ui.title": "Synchronisez, réglez et profitez de votre horloge Xiaomi Mijia.",
@@ -724,7 +726,9 @@
       "ios.setup": "iOS / iPadOS 18 minimum. Ouvrez cette page dans Safari, autorisez l’extension uniquement pour drslid.github.io et accordez l’accès au Bluetooth, puis rechargez la page.",
       "ios.firstTest": "Pour un premier essai, désactivez la correction automatique avant de connecter l’horloge, puis vérifiez les mesures en direct.",
       "ios.privacy": "Lire la politique de confidentialité de beacio",
-      "ios.install": "Voir le guide d’installation de beacio"
+      "ios.install": "Voir le guide d’installation de beacio",
+      "history.reselect": "Accès refusé. Sélectionnez à nouveau l’horloge pour autoriser l’accès aux informations de l’appareil.",
+      "history.unverified": "Modèle ou firmware non vérifié. Réessayez ou sélectionnez à nouveau l’horloge."
     },
     "es": {
       "ui.title": "Sincroniza, ajusta y aprovecha tu reloj Xiaomi Mijia.",
@@ -776,7 +780,9 @@
       "ios.setup": "Requiere iOS / iPadOS 18 o posterior. Abre esta página en Safari, permite la extensión solo en drslid.github.io, concede acceso a Bluetooth y recarga la página.",
       "ios.firstTest": "Para la primera prueba, desactiva la corrección automática antes de conectar el reloj y comprueba las mediciones en directo.",
       "ios.privacy": "Leer la política de privacidad de beacio",
-      "ios.install": "Ver la guía de instalación de beacio"
+      "ios.install": "Ver la guía de instalación de beacio",
+      "history.reselect": "Acceso denegado. Vuelve a seleccionar el reloj para permitir el acceso a la información del dispositivo.",
+      "history.unverified": "No se pudo verificar el modelo o el firmware. Reinténtalo o vuelve a seleccionar el reloj."
     },
     "it": {
       "ui.title": "Sincronizza, regola e sfrutta il tuo orologio Xiaomi Mijia.",
@@ -828,7 +834,9 @@
       "ios.setup": "Richiede iOS / iPadOS 18 o successivo. Apri questa pagina in Safari, autorizza l’estensione solo su drslid.github.io, consenti l’accesso al Bluetooth e ricarica la pagina.",
       "ios.firstTest": "Per la prima prova, disattiva la correzione automatica prima di collegare l’orologio, poi verifica le misurazioni in tempo reale.",
       "ios.privacy": "Leggi l’informativa sulla privacy di beacio",
-      "ios.install": "Vedi la guida all’installazione di beacio"
+      "ios.install": "Vedi la guida all’installazione di beacio",
+      "history.reselect": "Accesso negato. Seleziona di nuovo l’orologio per consentire l’accesso alle informazioni del dispositivo.",
+      "history.unverified": "Impossibile verificare il modello o il firmware. Riprova o seleziona di nuovo l’orologio."
     },
     "de": {
       "ui.title": "Xiaomi Mijia synchronisieren, einstellen und mehr herausholen.",
@@ -880,7 +888,9 @@
       "ios.setup": "Erfordert iOS / iPadOS 18 oder neuer. Öffne diese Seite in Safari, erlaube die Erweiterung nur für drslid.github.io, gewähre Bluetooth-Zugriff und lade die Seite neu.",
       "ios.firstTest": "Schalte für den ersten Test vor dem Verbinden die automatische Uhrkorrektur aus und prüfe dann die Live-Messwerte.",
       "ios.privacy": "Datenschutzerklärung von beacio lesen",
-      "ios.install": "Installationsanleitung für beacio ansehen"
+      "ios.install": "Installationsanleitung für beacio ansehen",
+      "history.reselect": "Zugriff verweigert. Wähle die Uhr erneut aus, um den Zugriff auf Geräteinformationen zu erlauben.",
+      "history.unverified": "Modell oder Firmware konnte nicht überprüft werden. Versuche es erneut oder wähle die Uhr erneut aus."
     },
     "ar": {
       "ui.title": "زامن واضبط ساعة Xiaomi Mijia واستفد منها أكثر.",
@@ -932,7 +942,9 @@
       "ios.setup": "تتطلب iOS / iPadOS 18 أو أحدث. افتح هذه الصفحة في Safari، واسمح للإضافة بالعمل على drslid.github.io فقط، وامنحها إذن البلوتوث، ثم أعد تحميل الصفحة.",
       "ios.firstTest": "للتجربة الأولى، أوقف التصحيح التلقائي للساعة قبل الاتصال، ثم تحقق من القياسات المباشرة.",
       "ios.privacy": "قراءة سياسة خصوصية beacio",
-      "ios.install": "عرض دليل تثبيت beacio"
+      "ios.install": "عرض دليل تثبيت beacio",
+      "history.reselect": "رُفض الوصول. اختر الساعة مجددًا للسماح بالوصول إلى معلومات الجهاز.",
+      "history.unverified": "تعذّر التحقق من الطراز أو البرنامج الثابت. أعد المحاولة أو اختر الساعة مجددًا."
     },
     "zh": {
       "ui.title": "同步、调校，充分发挥 Xiaomi Mijia 时钟的功能。",
@@ -984,7 +996,9 @@
       "ios.setup": "需要 iOS / iPadOS 18 或更高版本。请在 Safari 中打开本页，仅允许扩展访问 drslid.github.io，授予蓝牙权限，然后重新加载页面。",
       "ios.firstTest": "首次测试时，请先关闭自动时钟校正，再连接设备并查看实时测量数据。",
       "ios.privacy": "阅读 beacio 隐私政策",
-      "ios.install": "查看 beacio 安装指南"
+      "ios.install": "查看 beacio 安装指南",
+      "history.reselect": "访问被拒绝。请重新选择时钟以允许访问设备信息。",
+      "history.unverified": "无法验证型号或固件。请重试或重新选择时钟。"
     },
     "pt": {
       "ui.title": "Sincronize, ajuste e aproveite o seu relógio Xiaomi Mijia.",
@@ -1036,7 +1050,9 @@
       "ios.setup": "Requer iOS / iPadOS 18 ou posterior. Abra esta página no Safari, permita a extensão apenas em drslid.github.io, autorize o acesso ao Bluetooth e recarregue a página.",
       "ios.firstTest": "No primeiro teste, desative a correção automática antes de ligar o relógio e verifique as medições em direto.",
       "ios.privacy": "Ler a política de privacidade do beacio",
-      "ios.install": "Ver o guia de instalação do beacio"
+      "ios.install": "Ver o guia de instalação do beacio",
+      "history.reselect": "Acesso recusado. Volte a selecionar o relógio para permitir o acesso às informações do dispositivo.",
+      "history.unverified": "Não foi possível verificar o modelo ou o firmware. Tente novamente ou volte a selecionar o relógio."
     },
     "hi": {
       "ui.title": "अपनी Xiaomi Mijia घड़ी सिंक करें, सेट करें और उससे ज़्यादा पाएँ।",
@@ -1088,7 +1104,9 @@
       "ios.setup": "iOS / iPadOS 18 या बाद का संस्करण चाहिए। यह पेज Safari में खोलें, एक्सटेंशन को केवल drslid.github.io पर अनुमति दें, Bluetooth की अनुमति दें और पेज फिर लोड करें।",
       "ios.firstTest": "पहले परीक्षण के लिए कनेक्ट करने से पहले घड़ी का स्वचालित सुधार बंद करें, फिर लाइव माप जाँचें।",
       "ios.privacy": "beacio की गोपनीयता नीति पढ़ें",
-      "ios.install": "beacio की इंस्टॉलेशन गाइड देखें"
+      "ios.install": "beacio की इंस्टॉलेशन गाइड देखें",
+      "history.reselect": "अनुमति नहीं मिली। डिवाइस की जानकारी देखने की अनुमति देने के लिए घड़ी फिर चुनें।",
+      "history.unverified": "मॉडल या फ़र्मवेयर की पुष्टि नहीं हो सकी। फिर कोशिश करें या घड़ी दोबारा चुनें।"
     }
   };
   Object.entries(INTERFACE_MESSAGES).forEach(([code, messages]) => Object.assign(MESSAGES[code], messages));

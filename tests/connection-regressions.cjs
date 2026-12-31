@@ -1050,7 +1050,7 @@ test('LYWSD02MMC refuses ambiguous history when Device Information is denied or 
     assert.deepEqual(Array.from(app.state.historyRecords), []);
     assert.ok(app.logs.some((entry) => entry.startsWith('warning:')));
     if (mode === 'denied') {
-      assert.match(app.elements.historyStatus.textContent, /0x180A|re-select/i);
+      assert.equal(app.elements.historyStatus.textContent, 'history.reselect');
     }
   }
 });
@@ -1082,4 +1082,14 @@ test('previously verified LYWSD02MMC firmware is reused when Device Information 
     assert.equal(app.state.historyRecords[0].minTemperature, expectedMin);
     assert.equal(app.state.historyRecords[0].maxTemperature, expectedMax);
   }
+});
+
+test('an unrecognized Bluetooth name cannot establish the history scale', async (t) => {
+  const app = setup(t);
+  const sensor = device('unknown-clock');
+  sensor.dev.name = 'Kitchen';
+  sensor.service = makeHistoryService([historyFrame(1, 1798540800, 153, 60, 131, 45)]);
+  install(app, sensor);
+  await app.loadHistory();
+  assert.equal(app.state.historyRecords.length, 0);
 });

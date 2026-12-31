@@ -118,7 +118,7 @@ def record_temperature_divisor(model: str | None, firmware: str | None = None) -
         if major == 1:
             return 100
         return None
-    return 100
+    return 100 if re.match(r"^(LYWSD02|MHO-C303)(?:$|[ _-])", normalized_model) else None
 
 
 def decode_record(value: bytes | bytearray, *, temperature_divisor: int = 100) -> HourlyRecord:
