@@ -147,7 +147,7 @@ That’s it: each clock is synchronized immediately.
 
 ### Updating an existing Home Assistant installation
 
-**[v1.5.1](https://github.com/drslid/LYWSD02_BLE_Dashboard/releases/tag/v1.5.1)** refreshes Bluetooth discovery between manual reconnection attempts, identifies whether a timeout happened while connecting or during a clock operation, and preserves failed sync attempts across restarts so retries can resume. Update through **HACS → LYWSD02 Clock Sync → Update**, then **restart Home Assistant**. Existing devices, schedules, entity IDs and statistics are preserved.
+**[v1.5.2](https://github.com/drslid/LYWSD02_BLE_Dashboard/releases/tag/v1.5.2)** fixes hourly temperature readings on LYWSD02MMC clocks. If the temperature scale cannot be verified, sync still sets the time and retries the missing records on the next sync. Previously imported statistics are unchanged. Update through **HACS → LYWSD02 Clock Sync → Update**, then **restart Home Assistant**. Existing devices, schedules, entity IDs and statistics are preserved.
 
 > Without HACS, copy `custom_components/lywsd02_sync` into the `custom_components` folder of your Home Assistant configuration, then restart.
 
@@ -266,7 +266,7 @@ For local setup, tests and device protocol details, see the [contributor and tec
 
 Special thanks to [@drug123](https://github.com/drug123) for MHO-C303 compatibility and hardware testing ([#1](https://github.com/drslid/LYWSD02_BLE_Dashboard/pull/1)).
 
-Thanks to [@yzqb](https://github.com/yzqb) for improving discovery of unnamed clocks and releasing Bluetooth connections when leaving the dashboard ([#5](https://github.com/drslid/LYWSD02_BLE_Dashboard/pull/5)).
+Thanks to [@yzqb](https://github.com/yzqb) for correcting LYWSD02MMC history temperatures ([#4](https://github.com/drslid/LYWSD02_BLE_Dashboard/pull/4)), improving discovery of unnamed clocks and releasing Bluetooth connections when leaving the dashboard ([#5](https://github.com/drslid/LYWSD02_BLE_Dashboard/pull/5)).
 
 <p>
   <a href="https://github.com/drslid"><img src="img/contributors/drslid.svg" alt="@drslid" width="64" height="64"></a>
